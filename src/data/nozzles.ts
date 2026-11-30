@@ -10,6 +10,7 @@ export const nozzles: Record<string, { x: number; y: number }> = {
   "/relics/resin/card/cosmic-carnage.webp": { x: 0.58, y: 0.14 },
   "/relics/resin/card/ghostface.webp": { x: 0.54, y: 0.15 },
   "/relics/resin/card/three-horned-sentinel.webp": { x: 0.52, y: 0.2 },
+  "/relics/on-black/three-horned-sentinel/08-front.webp": { x: 0.53, y: 0.108 },
   "/relics/resin/card/jade-bandit.webp": { x: 0.52, y: 0.14 },
   "/relics/on-black/jade-bandit/07-side.webp": { x: 0.519, y: 0.3 },
   "/relics/on-black/sea-mutant/01-front.webp": { x: 0.4781, y: 0.09 },
