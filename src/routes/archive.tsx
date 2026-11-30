@@ -4,10 +4,10 @@ import { Radio } from "@/components/radio";
 import { WhatsAppChatLink } from "@/components/whatsapp";
 import { byNumber, relics, type Relic } from "@/data/catalog";
 
-const flameCombos = new Set(["001", "002", "003", "004"]);
+const flameCombos = new Set(["001", "002", "003", "004", "034", "035", "036"]);
 const catchallIds = new Set(["006", "009"]);
 const vesselIds = new Set(["019", "025"]);
-const smokeIds = new Set(["029"]);
+const smokeIds = new Set(["029", "037"]);
 const displayIds = new Set(["018"]);
 
 const wings = [
