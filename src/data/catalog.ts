@@ -519,12 +519,16 @@ export const relics: Relic[] = [
     origin: "KOCHI",
     lore: "Green face. Red cap. One eye.",
     explain: "Lighter case. Green face, red cap, one gold eye, blue mouth.",
-    image: "/relics/resin/card/jade-bandit.webp",
+    image: "/relics/on-black/jade-bandit/07-side.webp",
     card: "/cards/jade-bandit.jpg",
     material: "MOULDIT",
     condition: "ANTIFRAGILE",
     year: 2026,
     kind: "lighter",
+    frames: [
+      "/relics/on-black/jade-bandit/07-side.webp",
+      "/relics/on-black/jade-bandit/08-face.webp",
+    ],
   },
   {
     id: "022",
