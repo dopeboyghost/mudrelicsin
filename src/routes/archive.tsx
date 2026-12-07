@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Band, RelicCard, Roll, SiteHeader } from "@/components/archive";
 import { Radio } from "@/components/radio";
+import { WearableCatalog } from "@/components/wearable-catalog";
 import { WhatsAppChatLink } from "@/components/whatsapp";
 import { byNumber, relics, type Relic } from "@/data/catalog";
 
@@ -62,11 +63,10 @@ const wings = [
 ];
 
 const wingIds = new Set(wings.map((wing) => wing.id));
-
 export const Route = createFileRoute("/archive")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { wing?: (typeof wings)[number]["id"] } => {
     const wing = typeof search.wing === "string" && wingIds.has(search.wing) ? search.wing : undefined;
-    return { wing };
+    return wing ? { wing } : {};
   },
   component: ArchivePage,
 });
@@ -92,7 +92,7 @@ function ArchivePage() {
 
         {wing ? null : (
           <section className="archive-anchor border-y border-forest bg-bg">
-            <Roll relics={byNumber(relics)} />
+          <Roll relics={byNumber(relics)} />
           </section>
         )}
 
@@ -106,20 +106,18 @@ function ArchivePage() {
             ALL
           </Link>
           {wings.map((item) => (
-            <Link
-              key={item.id}
-              to="/archive"
-              search={{ wing: item.id }}
-              aria-current={wing === item.id ? "page" : undefined}
-              className="inline-flex min-h-11 shrink-0 items-center"
-            >
-              {item.label}
-            </Link>
+            <Link key={item.id} to="/archive" search={{ wing: item.id }} aria-current={wing === item.id ? "page" : undefined} className="inline-flex min-h-11 shrink-0 items-center">{item.label}</Link>
           ))}
         </nav>
 
         {shown.map((item) => (
-          <Band key={item.id} id={item.id} index={item.index} title={item.title} note={item.note} relics={byNumber(relics.filter(item.pick))} />
+          item.id === "wearables" ? (
+            <section key={item.id} aria-label="Wearable Art catalogue">
+              <WearableCatalog />
+            </section>
+          ) : (
+            <Band key={item.id} id={item.id} index={item.index} title={item.title} note={item.note} relics={byNumber(relics.filter(item.pick))} />
+          )
         ))}
 
         {wing ? null : (
