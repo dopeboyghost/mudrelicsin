@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { SiteHeader, Turner } from "@/components/archive";
 import { RelicEnquiry } from "@/components/whatsapp";
 import { byNumber, inr, relicById, relics, type Relic } from "@/data/catalog";
@@ -21,14 +21,16 @@ function RelicPage() {
         <Link to="/" className="mt-6 inline-flex min-h-11 items-center font-mono text-sm text-gold">
           Back home
         </Link>
-        <Link to="/archive" className="mt-2 inline-flex min-h-11 items-center font-mono text-sm text-gold">
+        <Link to="/archive" search={{ wing: undefined }} className="mt-2 inline-flex min-h-11 items-center font-mono text-sm text-gold">
           Open the archive
         </Link>
       </main>
     );
   }
 
-  const ordered = byNumber(relics);
+  if (relic.wearableSeries) return <Navigate to="/wearables" />;
+
+  const ordered = byNumber(relics.filter((item) => !item.wearableSeries));
   const index = ordered.findIndex((item) => item.id === relic.id);
   const previous = index > 0 ? ordered[index - 1] : undefined;
   const next = index < ordered.length - 1 ? ordered[index + 1] : undefined;
@@ -53,7 +55,7 @@ function RelicPage() {
             <Link to="/" className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">
               ← HOME
             </Link>
-            <Link to="/archive" className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">
+            <Link to="/archive" search={{ wing: undefined }} className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">
               ARCHIVE
             </Link>
           </div>

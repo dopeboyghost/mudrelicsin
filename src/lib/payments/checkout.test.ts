@@ -37,6 +37,62 @@ test("sold and unpriced relics are refused", () => {
   assert.equal(missing.ok, false);
 });
 
+test("wearable chain is optional, numbered separately, and included in the server quote", () => {
+  const pendantOnly = quoteRelics(["045"], 0, 0);
+  assert.equal(pendantOnly.ok, true);
+  if (!pendantOnly.ok) return;
+  assert.equal(pendantOnly.quote.lines[0]?.pricePaise, 33300);
+  assert.equal(pendantOnly.quote.lines[0]?.chain, false);
+  assert.equal(pendantOnly.quote.lines[0]?.quantity, 1);
+
+  const withChain = quoteRelics(["045"], 0, 0, ["045"]);
+  assert.equal(withChain.ok, true);
+  if (!withChain.ok) return;
+  assert.equal(withChain.quote.lines[0]?.pricePaise, 38300);
+  assert.equal(withChain.quote.lines[0]?.chainPricePaise, 5000);
+  assert.equal(withChain.quote.lines[0]?.chainNumber, "CHAIN //001");
+  assert.equal(withChain.quote.amountPaise, 38300);
+});
+
+test("all confirmed wearable prices quote correctly with and without Artifact Chain", () => {
+  const confirmed = [
+    ["038", 299], ["039", 299], ["040", 299], ["041", 249], ["042", 349], ["043", 299], ["044", 249],
+    ["045", 333], ["046", 299], ["047", 299], ["048", 349],
+  ] as const;
+  for (const [id, price] of confirmed) {
+    const pendantOnly = quoteRelics([id], 0, 0);
+    assert.equal(pendantOnly.ok, true, `${id} should be purchasable without a chain`);
+    if (!pendantOnly.ok) continue;
+    assert.equal(pendantOnly.quote.lines[0]?.pricePaise, paiseFromRupees(price));
+    assert.equal(pendantOnly.quote.lines[0]?.chain, false);
+    assert.equal(pendantOnly.quote.amountPaise, paiseFromRupees(price));
+
+    const withChain = quoteRelics([id], 0, 0, [id]);
+    assert.equal(withChain.ok, true, `${id} should be purchasable with a chain`);
+    if (!withChain.ok) continue;
+    assert.equal(withChain.quote.lines[0]?.pricePaise, paiseFromRupees(price + 50));
+    assert.equal(withChain.quote.lines[0]?.chainPricePaise, 5000);
+    assert.equal(withChain.quote.lines[0]?.chainNumber, "CHAIN //001");
+    assert.equal(withChain.quote.amountPaise, paiseFromRupees(price + 50));
+  }
+});
+
+test("chain selection cannot be attached to an unrelated product or another pendant", () => {
+  assert.equal(quoteRelics(["045"], 0, 0, ["005"]).ok, false);
+  assert.equal(quoteRelics(["005"], 0, 0, ["005"]).ok, false);
+});
+
+test("mixed cart keeps one chain attached only to its selected pendant", () => {
+  const quoted = quoteRelics(["045", "005"], 0, 0, ["045"]);
+  assert.equal(quoted.ok, true);
+  if (!quoted.ok) return;
+  assert.equal(quoted.quote.lines.length, 2);
+  assert.equal(quoted.quote.lines.find((line) => line.id === "045")?.pricePaise, 38300);
+  assert.equal(quoted.quote.lines.find((line) => line.id === "045")?.chain, true);
+  assert.equal(quoted.quote.lines.find((line) => line.id === "005")?.pricePaise, 69900);
+  assert.equal(quoted.quote.lines.find((line) => line.id === "005")?.chain, false);
+});
+
 test("official Razorpay signature accepts the real payload and rejects a tampered one", () => {
   const secret = "test_secret";
   const orderId = "order_test";

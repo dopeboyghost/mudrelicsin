@@ -9,7 +9,8 @@ export const Route = createFileRoute("/")({ component: Home });
 const oneOfOne = ["018", "009", "003"];
 
 function Home() {
-  const recovered = [...relics].slice(-6).reverse();
+  const archiveRelics = relics.filter((relic) => !relic.wearableSeries);
+  const recovered = [...archiveRelics].slice(-6).reverse();
   const singles = oneOfOne.map((id) => relics.find((relic) => relic.id === id)).filter((relic) => !!relic);
 
   return (
@@ -28,14 +29,14 @@ function Home() {
               <br />
               You found it.
             </p>
-            <Link to="/archive" className="mt-6 inline-flex min-h-11 items-center bg-blood px-5 font-mono text-xs tracking-widest text-parchment">
+            <Link to="/archive" search={{ wing: undefined }} className="mt-6 inline-flex min-h-11 items-center bg-blood px-5 font-mono text-xs tracking-widest text-parchment">
               ENTER THE ARCHIVE
             </Link>
           </div>
         </section>
 
         <section id="roll" className="archive-anchor border-b border-forest bg-bg">
-          <Roll relics={byNumber(relics)} />
+          <Roll relics={byNumber(archiveRelics)} />
         </section>
 
         <section id="recovered" className="archive-anchor mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -79,7 +80,7 @@ function Home() {
           </ul>
         </section>
 
-        <Link to="/archive" className="block border-t border-forest bg-bg">
+        <Link to="/archive" search={{ wing: undefined }} className="block border-t border-forest bg-bg">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
             <p className="font-mono text-xs tracking-widest text-gold">ARCHIVE</p>
             <h2 className="mt-3 font-serif text-4xl tracking-wide text-parchment sm:text-5xl">ARCHIVE</h2>
@@ -99,7 +100,7 @@ function Home() {
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fg">
               There is no mailing list on this archive. The objects are the dispatch. Nothing here is charged until you settle it with the makers.
             </p>
-            <Link to="/archive" className="mt-6 inline-flex min-h-11 items-center border border-gold px-5 font-mono text-xs tracking-widest text-parchment">
+            <Link to="/archive" search={{ wing: undefined }} className="mt-6 inline-flex min-h-11 items-center border border-gold px-5 font-mono text-xs tracking-widest text-parchment">
               OPEN THE FULL ARCHIVE
             </Link>
           </div>

@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/archive";
+import { wearableChain } from "@/data/catalog";
 import { useCart } from "@/lib/cart";
 import { formatPaise } from "@/lib/payments/use-stock";
 
 export const Route = createFileRoute("/checkout")({ component: CheckoutPage });
 
-type Line = { id: string; name: string; number: string; image: string; quantity: number; pricePaise: number };
+type Line = { id: string; name: string; number: string; image: string; quantity: number; pricePaise: number; chain?: boolean; chainNumber?: string; chainPricePaise?: number };
 type Quote = { lines: Line[]; subtotalPaise: number; shippingPaise: number; taxPaise: number; amountPaise: number };
 type Customer = { name: string; email: string; phone: string; address: string; city: string; state: string; pin: string; country: string };
 
@@ -16,7 +17,7 @@ type RazorpaySuccess = { razorpay_order_id: string; razorpay_payment_id: string;
 type RazorpayCheckout = { open: () => void; on: (event: string, handler: (response: { error?: { description?: string } }) => void) => void };
 
 function CheckoutPage() {
-  const { ids, clear } = useCart();
+  const { ids, chainedIds, clear } = useCart();
   const navigate = useNavigate();
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -32,7 +33,7 @@ function CheckoutPage() {
     fetch("/api/checkout", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "quote", ids }),
+      body: JSON.stringify({ action: "quote", ids, chainedIds }),
     })
       .then(async (response) => ({ ok: response.ok, body: await response.json() }))
       .then((result) => {
@@ -48,7 +49,7 @@ function CheckoutPage() {
     return () => {
       cancel = true;
     };
-  }, [ids]);
+  }, [ids, chainedIds]);
 
   function field(key: keyof Customer, label: string, type = "text", autoComplete = "on") {
     return (
@@ -74,7 +75,7 @@ function CheckoutPage() {
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "create", ids, customer }),
+        body: JSON.stringify({ action: "create", ids, chainedIds, customer }),
       });
       const body = await response.json();
       if (!response.ok) {
@@ -187,6 +188,7 @@ function CheckoutPage() {
                       <p className="font-mono text-xs text-gold">{line.number}</p>
                       <p className="font-display text-2xl leading-none">{line.name}</p>
                       <p className="mt-1 font-mono text-xs text-muted">QTY {line.quantity}</p>
+                      {line.chain ? <p className="font-mono text-xs text-muted">{wearableChain.name} · {line.chainNumber ?? wearableChain.number} · +{formatPaise(line.chainPricePaise ?? 0)}</p> : null}
                       <p className="font-mono text-sm text-gold">{formatPaise(line.pricePaise)}</p>
                     </div>
                   </li>
@@ -205,7 +207,7 @@ function CheckoutPage() {
               ) : (
                 <p className="mt-4 text-sm text-muted">Pricing this dispatch.</p>
               )}
-              <p className="mt-3 text-xs leading-relaxed text-muted">One of one. Quantity stays at 1. The payable amount is calculated on the server from the archive prices.</p>
+              <p className="mt-3 text-xs leading-relaxed text-muted">Quantity is currently fixed at 1 per catalogue entry. The payable amount is calculated on the server from the archive prices.</p>
             </aside>
           </div>
         )}

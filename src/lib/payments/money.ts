@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { relicById, type Relic } from "../../data/catalog.ts";
+import { relicById, wearableChain, type Relic } from "../../data/catalog.ts";
 
 export type Line = {
   id: string;
@@ -8,6 +8,9 @@ export type Line = {
   image: string;
   quantity: 1;
   pricePaise: number;
+  chain: boolean;
+  chainNumber?: string;
+  chainPricePaise: number;
 };
 
 export type Quote = {
@@ -49,25 +52,34 @@ export function totals(subtotalPaise: number, shippingPaise: number, taxBps: num
   };
 }
 
-export function quoteRelics(ids: string[], shippingPaise: number, taxBps: number): { ok: true; quote: Quote } | { ok: false; error: string; unavailable: string[] } {
+export function quoteRelics(ids: string[], shippingPaise: number, taxBps: number, chainedIds: string[] = []): { ok: true; quote: Quote } | { ok: false; error: string; unavailable: string[] } {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return { ok: false, error: "The cart is empty.", unavailable: [] };
   if (unique.length > 12) return { ok: false, error: "Too many pieces in one dispatch.", unavailable: [] };
   const unavailable: string[] = [];
   const lines: Line[] = [];
+  const uniqueChains = [...new Set(chainedIds)];
+  if (uniqueChains.some((id) => !unique.includes(id) || !relicById(id)?.chainEligible)) {
+    return { ok: false, error: "A chain can only be added to a wearable pendant in this cart.", unavailable: [] };
+  }
   for (const id of unique) {
     const relic = relicById(id);
     if (!sellable(relic)) {
       unavailable.push(id);
       continue;
     }
+    const chain = uniqueChains.includes(relic.id);
+    const chainPricePaise = chain ? paiseFromRupees(wearableChain.price) : 0;
     lines.push({
       id: relic.id,
       name: relic.name,
       number: relic.number,
       image: relic.image,
       quantity: 1,
-      pricePaise: paiseFromRupees(relic.price),
+      pricePaise: paiseFromRupees(relic.price) + chainPricePaise,
+      chain,
+      ...(chain ? { chainNumber: wearableChain.number } : {}),
+      chainPricePaise,
     });
   }
   if (unavailable.length) {

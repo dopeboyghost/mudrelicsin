@@ -277,6 +277,64 @@
   color: #ececec;
 }
 
+.wearable-field {
+  background-color: #030507;
+  background-image: radial-gradient(ellipse at 14% 8%, rgba(0, 229, 255, 0.11), transparent 34%), radial-gradient(ellipse at 88% 32%, rgba(0, 116, 150, 0.09), transparent 31%), linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.012) 1px, transparent 1px);
+  background-size: auto, auto, 4px 4px, 4px 4px;
+}
+
+.wearable-header {
+  border-bottom: 2px solid #55e8ff;
+  background: rgba(2, 5, 8, 0.96);
+  box-shadow: 0 8px 28px rgba(0,0,0,.4);
+  backdrop-filter: blur(12px);
+}
+
+.wearable-header nav a {
+  color: #b8f8ff;
+}
+
+.wearable-header .brand-mark {
+  filter: none;
+}
+
+.wearable-heading {
+  text-shadow: 0 0 24px rgba(85, 232, 255, 0.18);
+  -webkit-text-stroke: 1px rgba(85, 232, 255, 0.18);
+}
+
+.wearable-card {
+  min-width: 0;
+  box-shadow: 0 12px 40px rgba(0,0,0,.42), inset 0 0 28px rgba(85,232,255,.025);
+}
+
+.wearable-image-slot {
+  aspect-ratio: 4 / 5;
+  cursor: pointer;
+  -webkit-tap-highlight-color: rgba(85,232,255,.22);
+}
+
+.wearable-slot-mark {
+  position: absolute;
+  top: .75rem;
+  left: .75rem;
+  z-index: 2;
+  border: 1px solid rgba(85,232,255,.35);
+  background: rgba(0,0,0,.62);
+  padding: .45rem .55rem;
+  color: #a9f6ff;
+  font: 10px "IBM Plex Mono", monospace;
+  letter-spacing: .14em;
+}
+
+.wearable-info {
+  max-height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wearable-info { transition-duration: 0.01ms; }
+}
+
 .on-swirl {
   background-color: transparent;
   box-shadow: none;

@@ -13,7 +13,7 @@ export function SiteHeader() {
           <img src="/mud-relics-logo.webp" alt="MUD RELICS" className="brand-mark h-11 w-auto sm:h-16" />
         </Link>
         <nav className="flex shrink-0 items-center gap-2 sm:gap-4">
-          <Link to="/archive" className="nav-mark" aria-label="Archive">
+          <Link to="/archive" search={{ wing: undefined }} className="nav-mark" aria-label="Archive">
             <img src="/brand/archive-word.webp" alt="ARCHIVE" className="nav-word" />
           </Link>
           <Link to="/cart" className="nav-mark cart-link" aria-label={count > 0 ? `Cart, ${count}` : "Cart"}>
