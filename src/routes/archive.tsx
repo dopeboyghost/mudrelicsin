@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Band, RelicCard, Roll, SiteHeader } from "@/components/archive";
 import { Radio } from "@/components/radio";
+import { WearableCatalog } from "@/components/wearable-catalog";
 import { WhatsAppChatLink } from "@/components/whatsapp";
 import { byNumber, relics, type Relic } from "@/data/catalog";
 
@@ -62,12 +63,10 @@ const wings = [
 ];
 
 const wingIds = new Set(wings.map((wing) => wing.id));
-const archiveRelics = relics.filter((relic) => !relic.wearableSeries);
-
 export const Route = createFileRoute("/archive")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { wing?: (typeof wings)[number]["id"] } => {
     const wing = typeof search.wing === "string" && wingIds.has(search.wing) ? search.wing : undefined;
-    return { wing };
+    return wing ? { wing } : {};
   },
   component: ArchivePage,
 });
@@ -87,13 +86,13 @@ function ArchivePage() {
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fg">
               A collection of recovered objects, handmade artifacts and unusual relics.
             </p>
-            <p className="mt-3 font-mono text-xs text-muted">{archiveRelics.length} OBJECTS · KOCHI</p>
+            <p className="mt-3 font-mono text-xs text-muted">{relics.length} OBJECTS · KOCHI</p>
           </div>
         </section>
 
         {wing ? null : (
           <section className="archive-anchor border-y border-forest bg-bg">
-          <Roll relics={byNumber(archiveRelics)} />
+          <Roll relics={byNumber(relics)} />
           </section>
         )}
 
@@ -107,21 +106,14 @@ function ArchivePage() {
             ALL
           </Link>
           {wings.map((item) => (
-            item.id === "wearables" ? (
-              <Link key={item.id} to="/wearables" className="inline-flex min-h-11 shrink-0 items-center">{item.label}</Link>
-            ) : (
-              <Link key={item.id} to="/archive" search={{ wing: item.id }} aria-current={wing === item.id ? "page" : undefined} className="inline-flex min-h-11 shrink-0 items-center">{item.label}</Link>
-            )
+            <Link key={item.id} to="/archive" search={{ wing: item.id }} aria-current={wing === item.id ? "page" : undefined} className="inline-flex min-h-11 shrink-0 items-center">{item.label}</Link>
           ))}
         </nav>
 
         {shown.map((item) => (
           item.id === "wearables" ? (
-            <section key={item.id} className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-              <p className="font-mono text-xs tracking-widest text-gold">06 · WEARABLES</p>
-              <h2 className="mt-2 font-serif text-4xl text-parchment">Wearable Art</h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-fg">Eleven pendant pieces across two series. Enter the interactive catalogue to view availability and shop confirmed prices.</p>
-              <Link to="/wearables" className="mt-6 inline-flex min-h-12 items-center border border-gold px-5 font-mono text-xs tracking-widest text-parchment">ENTER WEARABLE ART →</Link>
+            <section key={item.id} aria-label="Wearable Art catalogue">
+              <WearableCatalog />
             </section>
           ) : (
             <Band key={item.id} id={item.id} index={item.index} title={item.title} note={item.note} relics={byNumber(relics.filter(item.pick))} />
@@ -133,10 +125,10 @@ function ArchivePage() {
             <div className="on-swirl border-b border-forest pb-3">
               <p className="font-mono text-xs tracking-widest text-gold">RELIC ARCHIVE</p>
               <h2 className="mt-2 font-serif text-3xl tracking-wide text-parchment sm:text-4xl">Every recovered object</h2>
-              <p className="mt-3 font-mono text-xs text-fg">{archiveRelics.length} OBJECTS · KOCHI</p>
+              <p className="mt-3 font-mono text-xs text-fg">{relics.length} OBJECTS · KOCHI</p>
             </div>
             <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {byNumber(archiveRelics).map((relic) => (
+              {byNumber(relics).map((relic) => (
                 <li key={relic.id}>
                   <RelicCard relic={relic} />
                 </li>

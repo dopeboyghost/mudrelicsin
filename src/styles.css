@@ -283,21 +283,6 @@
   background-size: auto, auto, 4px 4px, 4px 4px;
 }
 
-.wearable-header {
-  border-bottom: 2px solid #55e8ff;
-  background: rgba(2, 5, 8, 0.96);
-  box-shadow: 0 8px 28px rgba(0,0,0,.4);
-  backdrop-filter: blur(12px);
-}
-
-.wearable-header nav a {
-  color: #b8f8ff;
-}
-
-.wearable-header .brand-mark {
-  filter: none;
-}
-
 .wearable-heading {
   text-shadow: 0 0 24px rgba(85, 232, 255, 0.18);
   -webkit-text-stroke: 1px rgba(85, 232, 255, 0.18);
@@ -338,10 +323,6 @@
 .on-swirl {
   background-color: transparent;
   box-shadow: none;
-}
-
-.font-mono.tracking-widest.text-gold:not(button) {
-  color: #ffffff;
 }
 
 button.text-gold {

@@ -17,7 +17,7 @@ type OrderView = {
   state: string;
   pin: string;
   country: string;
-  items: { id: string; name: string; number: string; image: string; quantity: number; pricePaise: number; chain?: boolean; chainNumber?: string }[];
+  items: { id: string; name: string; number: string; image: string; quantity: number; pricePaise: number }[];
   amountPaise: number;
   shippingPaise: number;
   taxPaise: number;
@@ -84,7 +84,6 @@ function OrderPage() {
                     <p className="font-mono text-xs text-gold">{item.number}</p>
                     <p className="font-display text-3xl leading-none">{item.name}</p>
                     <p className="mt-2 font-mono text-sm text-gold">{formatPaise(item.pricePaise)} · QTY {item.quantity}</p>
-                    {item.chain ? <p className="font-mono text-xs text-muted">{item.chainNumber ?? "CHAIN //001"} INCLUDED</p> : null}
                   </div>
                 </li>
               ))}

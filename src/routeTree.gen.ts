@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArchiveRouteImport } from './routes/archive'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as WearablesRouteImport } from './routes/wearables'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
 import { Route as ApiCreateOrderRouteImport } from './routes/api/create-order'
 import { Route as ApiStockRouteImport } from './routes/api/stock'
@@ -40,11 +39,6 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WearablesRoute = WearablesRouteImport.update({
-  id: '/wearables',
-  path: '/wearables',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCheckoutRoute = ApiCheckoutRouteImport.update({
@@ -88,7 +82,6 @@ export interface FileRoutesByFullPath {
   '/archive': typeof ArchiveRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/wearables': typeof WearablesRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/create-order': typeof ApiCreateOrderRoute
   '/api/stock': typeof ApiStockRoute
@@ -102,7 +95,6 @@ export interface FileRoutesByTo {
   '/archive': typeof ArchiveRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/wearables': typeof WearablesRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/create-order': typeof ApiCreateOrderRoute
   '/api/stock': typeof ApiStockRoute
@@ -117,7 +109,6 @@ export interface FileRoutesById {
   '/archive': typeof ArchiveRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/wearables': typeof WearablesRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/create-order': typeof ApiCreateOrderRoute
   '/api/stock': typeof ApiStockRoute
@@ -133,7 +124,6 @@ export interface FileRouteTypes {
     | '/archive'
     | '/cart'
     | '/checkout'
-    | '/wearables'
     | '/api/checkout'
     | '/api/create-order'
     | '/api/stock'
@@ -147,7 +137,6 @@ export interface FileRouteTypes {
     | '/archive'
     | '/cart'
     | '/checkout'
-    | '/wearables'
     | '/api/checkout'
     | '/api/create-order'
     | '/api/stock'
@@ -161,7 +150,6 @@ export interface FileRouteTypes {
     | '/archive'
     | '/cart'
     | '/checkout'
-    | '/wearables'
     | '/api/checkout'
     | '/api/create-order'
     | '/api/stock'
@@ -176,7 +164,6 @@ export interface RootRouteChildren {
   ArchiveRoute: typeof ArchiveRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
-  WearablesRoute: typeof WearablesRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiCreateOrderRoute: typeof ApiCreateOrderRoute
   ApiStockRoute: typeof ApiStockRoute
@@ -214,13 +201,6 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/wearables': {
-      id: '/wearables'
-      path: '/wearables'
-      fullPath: '/wearables'
-      preLoaderRoute: typeof WearablesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/checkout': {
@@ -280,7 +260,6 @@ const rootRouteChildren: RootRouteChildren = {
   ArchiveRoute: ArchiveRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
-  WearablesRoute: WearablesRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiCreateOrderRoute: ApiCreateOrderRoute,
   ApiStockRoute: ApiStockRoute,

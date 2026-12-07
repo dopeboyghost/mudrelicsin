@@ -20,13 +20,9 @@ export type Relic = {
   card?: string;
   material?: string;
   condition?: string;
-  year: number | null;
+  year: number;
   kind: Kind;
   frames?: string[];
-  wearableSeries?: "001" | "002";
-  pendantNumber?: string;
-  chainEligible?: boolean;
-  wearableSize?: "S" | "M" | "L" | "FIXED";
 };
 
 const shot = (n: number) => `/relics/cut/IMG_${n}.webp`;
@@ -945,49 +941,7 @@ export const relics: Relic[] = [
     kind: "holder",
     frames: ["/relics/on-black/swamp-shaman/01-front.webp", "/relics/on-black/swamp-shaman/02-side.webp"],
   },
-  ...([
-    ["038", "PENDANT //001", "THE DRIFTER", "001", 299, "M", "the-drifter-img-3021.webp"],
-    ["039", "PENDANT //002", "SEAHORSE TOTEM", "001", 299, "M", "seahorse-totem-img-3029.webp"],
-    ["040", "PENDANT //003", "SKULL HEART", "001", 299, "M", "skull-heart-img-3042.webp"],
-    ["041", "PENDANT //004", "SHELL ECHO", "001", 249, "S", "shell-echo-img-3023.webp"],
-    ["042", "PENDANT //005", "GHOST", "001", 349, "L", "ghost-img-3036.webp"],
-    ["043", "PENDANT //006", "VORTEX FLOWER", "001", 299, "M", "vortex-flower-img-3027.webp"],
-    ["044", "PENDANT //007", "SPIRAL SEED", "001", 249, "S", "spiral-seed-img-3034.webp"],
-    ["045", "PENDANT //008", "GENGAR", "002", 333, "FIXED", "gengar-img-3080.webp"],
-    ["046", "PENDANT //009", "VOID SEED", "002", 299, "M", "void-seed-img-3093.webp"],
-    ["047", "PENDANT //010", "ASHBIRD", "002", 299, "M", "ashbird-img-3087.webp"],
-    ["048", "PENDANT //011", "TWIN WATCHER", "002", 349, "L", "twin-watcher-img-3084.webp"],
-  ] as const).map(([id, number, name, series, price, size, image], index): Relic => ({
-    id,
-    number,
-    name,
-    artistLabel: "PENDING",
-    city: "PENDING",
-    edition: "EDITION DETAILS PENDING",
-    price,
-    status: "AVAILABLE",
-    category: "WEARABLE ART",
-    rarity: "PENDING",
-    symbol: "PENDANT",
-    origin: "PENDING",
-    lore: "",
-    explain: "Wearable Art catalogue entry.",
-    image: `/relics/wearables/${image}`,
-    year: null,
-    kind: "other",
-    wearableSeries: series,
-    pendantNumber: String(index + 1).padStart(3, "0"),
-    chainEligible: true,
-    wearableSize: size,
-  })),
 ];
-
-export const wearableChain = {
-  id: "chain-001",
-  number: "CHAIN //001",
-  name: "ARTIFACT CHAIN",
-  price: 50,
-} as const;
 
 export function byNumber(list: Relic[]) {
   return [...list].sort((a, b) => {
