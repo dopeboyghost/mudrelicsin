@@ -1,12 +1,13 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { relicById, type Relic } from "../../data/catalog.ts";
+import { wearableById } from "../../data/wearables.ts";
 
 export type Line = {
   id: string;
   name: string;
   number: string;
   image: string;
-  quantity: 1;
+  quantity: number;
   pricePaise: number;
 };
 
@@ -51,29 +52,43 @@ export function totals(subtotalPaise: number, shippingPaise: number, taxBps: num
 
 export function quoteRelics(ids: string[], shippingPaise: number, taxBps: number): { ok: true; quote: Quote } | { ok: false; error: string; unavailable: string[] } {
   const unique = [...new Set(ids)];
-  if (unique.length === 0) return { ok: false, error: "The cart is empty.", unavailable: [] };
-  if (unique.length > 12) return { ok: false, error: "Too many pieces in one dispatch.", unavailable: [] };
+  return quoteCart(unique, shippingPaise, taxBps);
+}
+
+export function quoteCart(ids: string[], shippingPaise: number, taxBps: number): { ok: true; quote: Quote } | { ok: false; error: string; unavailable: string[] } {
+  if (ids.length === 0) return { ok: false, error: "The cart is empty.", unavailable: [] };
+  if (ids.length > 120) return { ok: false, error: "Too many pieces in one dispatch.", unavailable: [] };
+  const counts = new Map<string, number>();
+  for (const id of ids) {
+    const wearable = wearableById(id);
+    counts.set(id, wearable ? (counts.get(id) ?? 0) + 1 : 1);
+  }
+  if (counts.size > 12 || [...counts].some(([id, quantity]) => wearableById(id) && quantity > 99)) {
+    return { ok: false, error: "Too many pieces in one dispatch.", unavailable: [] };
+  }
   const unavailable: string[] = [];
   const lines: Line[] = [];
-  for (const id of unique) {
+  for (const [id, quantity] of counts) {
+    const pendant = wearableById(id);
     const relic = relicById(id);
-    if (!sellable(relic)) {
+    const product = pendant ?? (sellable(relic) ? relic : undefined);
+    if (!product) {
       unavailable.push(id);
       continue;
     }
     lines.push({
-      id: relic.id,
-      name: relic.name,
-      number: relic.number,
-      image: relic.image,
-      quantity: 1,
-      pricePaise: paiseFromRupees(relic.price),
+      id: product.id,
+      name: product.name,
+      number: product.number,
+      image: product.image,
+      quantity,
+      pricePaise: paiseFromRupees(product.price),
     });
   }
   if (unavailable.length) {
     return { ok: false, error: "One of these pieces is not available.", unavailable };
   }
-  const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
+  const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise * line.quantity, 0);
   return { ok: true, quote: { lines, ...totals(subtotalPaise, shippingPaise, taxBps) } };
 }
 
