@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { getSql } from "@/lib/db";
 import { env } from "@/lib/env.server";
-import { hashToken, quoteRelics, readMoneyEnv, tokensMatch, type Line } from "./money";
+import { hashToken, quoteCart, readMoneyEnv, tokensMatch, type Line } from "./money";
 import { blocking, holdRelic, markPaid, markRefunded, parseItems, releaseHolds, rememberEvent } from "./stock";
 
 function hmacHex(secret: string, payload: string) {
@@ -74,7 +74,7 @@ export async function handleStock(request: Request) {
   const ids = (new URL(request.url).searchParams.get("ids") ?? "")
     .split(",")
     .map((id) => id.trim())
-    .filter((id) => /^\d{3}$/.test(id))
+    .filter((id) => /^(?:\d{3}|W\d{3})$/.test(id))
     .slice(0, 40);
   try {
     const sql = await getSql();
@@ -109,11 +109,11 @@ export async function handleCheckout(request: Request) {
 }
 
 async function quote(body: unknown) {
-  const parsed = z.object({ ids: z.array(z.string()).max(12) }).safeParse(body);
+  const parsed = z.object({ ids: z.array(z.string()).max(120) }).safeParse(body);
   if (!parsed.success) return json({ error: "Invalid cart." }, 400);
   const money = moneyEnv();
   if (!money.ok) return json({ error: money.error }, 500);
-  const quoted = quoteRelics(parsed.data.ids, money.shippingPaise, money.taxBps);
+  const quoted = quoteCart(parsed.data.ids, money.shippingPaise, money.taxBps);
   const sql = await getSql();
   const live = quoted.ok ? await blocking(sql, quoted.quote.lines.map((line) => line.id)) : { sold: [], held: [] };
   const blocked = [...live.sold, ...live.held];
@@ -128,7 +128,7 @@ async function quote(body: unknown) {
 }
 
 async function create(body: unknown) {
-  const parsed = z.object({ ids: z.array(z.string()).max(12), customer: customerSchema }).safeParse(body);
+  const parsed = z.object({ ids: z.array(z.string()).max(120), customer: customerSchema }).safeParse(body);
   if (!parsed.success) return json({ error: "Check the shipping details." }, 400);
   const customer = parsed.data.customer;
   if (!phoneOk(customer.phone, customer.country) || !pinOk(customer.pin, customer.country)) {
@@ -140,7 +140,7 @@ async function create(body: unknown) {
   }
   const money = moneyEnv();
   if (!money.ok) return json({ error: money.error }, 500);
-  const quoted = quoteRelics(parsed.data.ids, money.shippingPaise, money.taxBps);
+  const quoted = quoteCart(parsed.data.ids, money.shippingPaise, money.taxBps);
   if (!quoted.ok) return json({ error: quoted.error, unavailable: quoted.unavailable }, 409);
 
   const sql = await getSql();

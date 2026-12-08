@@ -3,7 +3,8 @@ import { createHmac } from "node:crypto";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { hashToken, paiseFromRupees, quoteRelics, readMoneyEnv, tokensMatch, totals } from "./money.ts";
+import { wearablePendants } from "../../data/wearables.ts";
+import { hashToken, paiseFromRupees, quoteCart, quoteRelics, readMoneyEnv, tokensMatch, totals } from "./money.ts";
 import { claimRelic, holdRelic, markPaid, markRefunded, releaseHolds, rememberEvent, type Queryable } from "./stock.ts";
 
 const require = createRequire(import.meta.url);
@@ -21,6 +22,27 @@ test("server quote uses catalogue prices and ignores a client total", () => {
   const taxed = totals(quoted.quote.subtotalPaise, 5000, 1800);
   assert.equal(taxed.shippingPaise, 5000);
   assert.equal(taxed.taxPaise, Math.round(((quoted.quote.subtotalPaise + 5000) * 1800) / 10000));
+});
+
+test("wearable cart quotes trusted pendant data and duplicate quantities", () => {
+  const quoted = quoteCart(["W001", "W001", "W008", "W010"], 0, 0);
+  assert.equal(quoted.ok, true);
+  if (!quoted.ok) return;
+  assert.deepEqual(quoted.quote.lines.map(({ id, name, image, quantity, pricePaise }) => ({ id, name, image, quantity, pricePaise })), [
+    { id: "W001", name: "The Drifter", image: "/relics/wearables/the-drifter-img-3021.webp", quantity: 2, pricePaise: 29900 },
+    { id: "W008", name: "Gengar", image: "/relics/wearables/gengar-img-3080.webp", quantity: 1, pricePaise: 33300 },
+    { id: "W010", name: "Ashbird", image: "/relics/wearables/ashbird-img-3087.webp", quantity: 1, pricePaise: 29900 },
+  ]);
+  assert.equal(quoted.quote.subtotalPaise, 123000);
+});
+
+test("all 11 wearable IDs resolve to their approved prices and photographs", () => {
+  const quoted = quoteCart(wearablePendants.map(({ id }) => id), 0, 0);
+  assert.equal(quoted.ok, true);
+  if (!quoted.ok) return;
+  assert.equal(quoted.quote.lines.length, 11);
+  assert.deepEqual(quoted.quote.lines.map((line) => ({ id: line.id, name: line.name, number: line.number, image: line.image, pricePaise: line.pricePaise })),
+    wearablePendants.map((pendant) => ({ id: pendant.id, name: pendant.name, number: pendant.number, image: pendant.image, pricePaise: paiseFromRupees(pendant.price) })));
 });
 
 test("empty shipping and tax config means zero, not an invented rate", () => {

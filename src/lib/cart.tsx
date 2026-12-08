@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { wearableById } from "@/data/wearables";
 
 const KEY = "mr-cart";
 
@@ -7,6 +8,7 @@ type Cart = {
   count: number;
   has: (id: string) => boolean;
   add: (id: string) => void;
+  decrement: (id: string) => void;
   remove: (id: string) => void;
   clear: () => void;
 };
@@ -16,24 +18,32 @@ const CartContext = createContext<Cart>({
   count: 0,
   has: () => false,
   add: () => {},
+  decrement: () => {},
   remove: () => {},
   clear: () => {},
 });
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [ids, setIds] = useState<string[]>([]);
+  const idsRef = useRef(ids);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
       const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-      if (Array.isArray(parsed)) setIds(parsed.filter((id) => typeof id === "string"));
+      if (Array.isArray(parsed)) {
+        const restored = parsed.filter((id) => typeof id === "string");
+        idsRef.current = restored;
+        setIds(restored);
+      }
     } catch {
+      idsRef.current = [];
       setIds([]);
     }
   }, []);
 
   function write(next: string[]) {
+    idsRef.current = next;
     setIds(next);
     localStorage.setItem(KEY, JSON.stringify(next));
   }
@@ -43,10 +53,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     count: ids.length,
     has: (id) => ids.includes(id),
     add: (id) => {
-      if (ids.includes(id)) return;
-      write([...ids, id]);
+      const current = idsRef.current;
+      if (current.includes(id) && !wearableById(id)) return;
+      write([...current, id]);
     },
-    remove: (id) => write(ids.filter((item) => item !== id)),
+    decrement: (id) => {
+      const current = idsRef.current;
+      const index = current.lastIndexOf(id);
+      if (index < 0) return;
+      write(current.filter((_, itemIndex) => itemIndex !== index));
+    },
+    remove: (id) => write(idsRef.current.filter((item) => item !== id)),
     clear: () => write([]),
   };
 

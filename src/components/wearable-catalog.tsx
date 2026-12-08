@@ -1,107 +1,157 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { inr } from "@/data/catalog";
 import { wearablePendants } from "@/data/wearables";
+import { useCart } from "@/lib/cart";
 
-const series = [
-  { id: "001" as const, title: "SERIES 001" },
-  { id: "002" as const, title: "SERIES 002" },
-];
+const pointCount = wearablePendants.length - 1;
 
-function PendantCard({ pendant }: { pendant: (typeof wearablePendants)[number] }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <article className="wearable-card group relative isolate overflow-hidden border border-cyan-200/25 bg-[#07090c]">
-      <button
-        type="button"
-        className="wearable-image-slot relative block w-full text-left"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        aria-label={`${open ? "Hide" : "Show"} ${pendant.name} details`}
-      >
-        <img
-          src={pendant.image}
-          alt={`${pendant.name} pendant`}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full bg-black object-contain"
-        />
-        <span className="wearable-slot-mark">{pendant.number}</span>
-      </button>
-      <div
-        className={`wearable-info absolute inset-x-0 bottom-0 z-10 translate-y-full border-t border-cyan-200/40 bg-black/95 p-4 transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0 ${open ? "!translate-y-0" : ""}`}
-      >
-        <p className="font-mono text-[10px] tracking-[0.2em] text-cyan-300">{pendant.number} · SERIES {pendant.series}</p>
-        <div className="mt-1 flex items-start justify-between gap-2">
-          <h3 className="font-display text-3xl leading-none text-white">{pendant.name}</h3>
-          <p className="shrink-0 font-mono text-sm text-cyan-200">{inr(pendant.price)}</p>
-        </div>
-        <p className="mt-2 font-mono text-[10px] tracking-widest text-white/60">SIZE {pendant.size.toUpperCase()} · AVAILABLE</p>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] bg-gradient-to-t from-black/85 to-transparent p-4 pt-16 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0">
-        <p className="font-mono text-[10px] tracking-widest text-cyan-200">{pendant.number}</p>
-        <h3 className="mt-1 font-display text-3xl leading-none text-white">{pendant.name}</h3>
-        <p className="mt-1 font-mono text-xs text-white/65">{inr(pendant.price)} · AVAILABLE</p>
-      </div>
-    </article>
-  );
-}
-
-/** Rendered inside the existing Archive → Wearables filter, not as a second page. */
 export function WearableCatalog() {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [addedName, setAddedName] = useState("");
+  const [isVisible, setIsVisible] = useState(true);
+  const selected = wearablePendants[selectedIndex]!;
+  const { add, count, ids } = useCart();
+  const networkRef = useRef<HTMLElement>(null);
+  const addLock = useRef(false);
+  const pointerStart = useRef<number | null>(null);
+  const suppressClick = useRef(false);
+  const selectedQuantity = ids.filter((item) => item === selected.id).length;
+
+  useEffect(() => {
+    const network = networkRef.current;
+    if (!network || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting), { threshold: 0.05 });
+    observer.observe(network);
+    return () => observer.disconnect();
+  }, []);
+
+  function select(index: number) {
+    setSelectedIndex((index + wearablePendants.length) % wearablePendants.length);
+    setAddedName("");
+  }
+
+  function addSelected() {
+    if (addLock.current) return;
+    addLock.current = true;
+    add(selected.id);
+    setAddedName(selected.name);
+    window.setTimeout(() => {
+      addLock.current = false;
+      setAddedName("");
+    }, 650);
+  }
+
+  function onPointerDown(event: React.PointerEvent<HTMLElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStart.current = event.clientX;
+  }
+
+  function onPointerUp(event: React.PointerEvent<HTMLElement>) {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (start == null) return;
+    const delta = event.clientX - start;
+    if (Math.abs(delta) < 48) return;
+    const steps = Math.max(1, Math.round(Math.abs(delta) / 115));
+    suppressClick.current = true;
+    select(selectedIndex + (delta < 0 ? steps : -steps));
+    window.setTimeout(() => { suppressClick.current = false; }, 0);
+  }
+
+  function onPointerCancel() {
+    pointerStart.current = null;
+  }
+
+  function onClickCapture(event: React.MouseEvent<HTMLElement>) {
+    if (!suppressClick.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      select(selectedIndex + (event.key === "ArrowRight" ? 1 : -1));
+    }
+  }
+
+  const networkNodes = wearablePendants.map((pendant, index) => {
+    const active = index === selectedIndex;
+    const orbitSlot = (index - selectedIndex - 1 + wearablePendants.length) % wearablePendants.length;
+    const angle = -90 + orbitSlot * (360 / pointCount);
+    const radians = (angle * Math.PI) / 180;
+    const x = active ? 0 : Math.cos(radians) * 44;
+    const y = active ? 0 : Math.sin(radians) * 43;
+    return { pendant, index, active, angle, x, y };
+  });
+
   return (
     <div className="wearable-field px-4 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        <section className="wearable-hero relative grid gap-7 border-b border-cyan-200/30 py-10 sm:py-16 lg:grid-cols-[1fr_0.72fr] lg:items-end">
-          <div className="relative z-[1]">
-            <p className="font-mono text-xs tracking-[0.25em] text-cyan-200">MUD RELICS · OBJECTS TO BE WORN</p>
-            <h2 className="wearable-heading mt-3 font-display text-6xl leading-[0.88] tracking-wide text-cyan-200 sm:text-8xl">
-              WEARABLE<br />ART<span className="text-white">//</span>
-            </h2>
-            <p className="mt-5 max-w-xl font-mono text-xs leading-6 tracking-widest text-white/70">
-              OBJECTS TO BE WORN. ARTIFACTS TO BE FOUND.<br />ELEVEN PENDANTS · TWO SERIES · ONE ARCHIVE
-            </p>
-            <div className="mt-6 flex gap-3 font-mono text-[10px] tracking-widest">
-              <a href="#series-001" className="border border-cyan-200/50 px-3 py-3 text-cyan-100">SERIES 001 ↓</a>
-              <a href="#series-002" className="border border-cyan-200/50 px-3 py-3 text-cyan-100">SERIES 002 ↓</a>
+        <section className="wearable-hero relative border-b border-cyan-200/20 py-10 sm:py-14">
+          <p className="font-mono text-xs tracking-[0.25em] text-cyan-200">MUD RELICS · ARCHIVE COLLECTION</p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="wearable-heading font-display text-5xl leading-[0.92] tracking-wide text-cyan-200 sm:text-7xl">RELIC<br className="sm:hidden" /> NETWORK<span className="text-white"> //</span></h2>
+              <p className="mt-4 font-mono text-[10px] tracking-[0.2em] text-white/60 sm:text-xs">FIND AN ARTIFACT · SELECT TO CONNECT</p>
             </div>
+            <Link to="/cart" className="border border-cyan-200/35 px-4 py-3 font-mono text-xs tracking-widest text-cyan-100">YOUR BAG · {String(count).padStart(2, "0")}</Link>
           </div>
-          <p className="max-w-sm font-mono text-xs leading-6 text-white/55 lg:justify-self-end">
-            Hover over an artifact to reveal its details. Tap on mobile. Each object is shown in its own photograph.
-          </p>
         </section>
-        {series.map((group) => {
-          const pendants = wearablePendants.filter((pendant) => pendant.series === group.id);
-          return (
-            <section key={group.id} id={`series-${group.id}`} className="scroll-mt-24 py-10 sm:py-14">
-              <div className="mb-5 flex items-end justify-between border-b border-cyan-200/30 pb-3">
-                <div>
-                  <p className="font-mono text-[10px] tracking-[0.25em] text-cyan-200">WEARABLE ART // ARCHIVE SERIES</p>
-                  <h3 className="mt-1 font-display text-4xl text-white sm:text-5xl">{group.title}</h3>
-                </div>
-                <p className="font-mono text-[10px] tracking-widest text-white/55">{String(pendants.length).padStart(2, "0")} OBJECTS</p>
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {pendants.map((pendant) => <PendantCard key={pendant.number} pendant={pendant} />)}
-              </div>
-            </section>
-          );
-        })}
-        <section className="border-t border-cyan-200/25 py-10">
-          <details className="group">
-            <summary className="flex min-h-12 cursor-pointer items-center justify-between font-mono text-xs tracking-widest text-cyan-100">
-              <span>COLLECTION REFERENCE BOARDS</span><span className="transition-transform group-open:rotate-45">＋</span>
-            </summary>
-            <p className="mb-5 max-w-xl font-mono text-[10px] leading-5 text-white/55">Series artwork for reference. These boards are not individual product photographs.</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {series.map((group) => (
-                <figure key={group.id} className="border border-cyan-200/25 bg-black p-2">
-                  <img src={`/wearables/series-${group.id}-board.png`} alt={`${group.title} wearable art collection reference board`} loading="lazy" className="mx-auto max-h-[75vh] w-auto object-contain" />
-                  <figcaption className="px-2 py-3 font-mono text-[10px] tracking-widest text-cyan-100">{group.title} · REFERENCE ARTWORK</figcaption>
-                </figure>
+
+        <section
+          ref={networkRef}
+          className={`relic-network ${isVisible ? "is-visible" : ""}`}
+          aria-label="Relic network selection"
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
+          onClickCapture={onClickCapture}
+        >
+          <div className="relic-network-map" aria-label="Select one of eleven wearable pendants">
+            <svg className="relic-network-lines" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+              {networkNodes.filter((node) => !node.active).map(({ pendant, x, y }) => (
+                <line key={pendant.id} x1="500" y1="350" x2={500 + (x / 44) * 440} y2={350 + (y / 43) * 301} />
               ))}
+            </svg>
+            <div className="relic-network-halo" aria-hidden="true" />
+            {networkNodes.map(({ pendant, index, active, x, y }) => (
+              <button
+                key={pendant.id}
+                type="button"
+                aria-label={active ? `Add ${pendant.name} to cart` : `Select ${pendant.name}, ${pendant.number}`}
+                aria-pressed={active}
+                onClick={() => active ? addSelected() : select(index)}
+                className={`network-node ${active ? "is-active" : ""}`}
+                style={{ "--node-x": `${x}cqw`, "--node-y": `${y}cqh`, "--node-delay": `${(index % 5) * -0.8}s` } as React.CSSProperties}
+              >
+                <img src={pendant.image} alt="" loading={active ? "eager" : "lazy"} fetchPriority={active ? "high" : "auto"} decoding="async" />
+                {!active && <span className="network-node-label">{pendant.name}</span>}
+                {active && <span className="network-active-mark" aria-hidden="true">ACTIVE</span>}
+              </button>
+            ))}
+          </div>
+
+          <div className="network-selection" aria-live="polite">
+            <p className="font-mono text-[10px] tracking-[.24em] text-cyan-100/65">YOUR SELECTION · SERIES {selected.series}</p>
+            <h3 className="mt-2 font-display text-4xl leading-none text-white sm:text-5xl">{selected.name}</h3>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[10px] tracking-widest text-white/60 sm:text-xs">
+              <span>{selected.number}</span><span aria-hidden="true">·</span><span>SIZE {selected.size.toUpperCase()}</span>
             </div>
-          </details>
+            <p className="mt-4 font-display text-4xl text-cyan-100">{inr(selected.price)}</p>
+            <p className="mt-1 font-mono text-[9px] tracking-[.2em] text-emerald-200">AVAILABLE</p>
+            <button type="button" onClick={addSelected} disabled={addLock.current} className="mt-5 inline-flex min-h-12 min-w-52 items-center justify-between gap-6 border border-cyan-100/50 px-5 font-mono text-xs font-bold tracking-[.14em] text-cyan-50 transition-colors hover:border-cyan-100 hover:bg-cyan-100 hover:text-black disabled:opacity-60">
+              <span>{addedName === selected.name ? "ADDED TO YOUR BAG" : "ADD TO CART"}</span><span aria-hidden="true">↗</span>
+            </button>
+            <p className="mt-3 min-h-4 font-mono text-[9px] tracking-widest text-cyan-100/70">{addedName ? `${addedName.toUpperCase()} ADDED · BAG ${count}` : selectedQuantity > 0 ? `IN YOUR BAG · QTY ${selectedQuantity}` : ""}</p>
+          </div>
+          <div className="network-counter" aria-label={`Relic ${selectedIndex + 1} of ${wearablePendants.length}`}>
+            <span>{String(selectedIndex + 1).padStart(2, "0")}</span><span className="network-counter-divider">/</span><span>{String(wearablePendants.length).padStart(2, "0")}</span>
+          </div>
+          <p className="network-instruction">DRAG · TAP A NODE · ARROW KEYS</p>
         </section>
       </div>
     </div>

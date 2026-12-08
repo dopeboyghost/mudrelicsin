@@ -1,17 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/archive";
 import { inr, relicById } from "@/data/catalog";
+import { wearableById } from "@/data/wearables";
 import { useCart } from "@/lib/cart";
 import { useStock } from "@/lib/payments/use-stock";
 
 export const Route = createFileRoute("/cart")({ component: CartPage });
 
 function CartPage() {
-  const { ids, remove } = useCart();
-  const held = ids.map((id) => relicById(id)).filter((relic) => !!relic);
-  const stock = useStock(held.map((relic) => relic.id));
-  const purchasable = held.filter((relic) => relic.status === "AVAILABLE" && relic.price != null && !stock.blocked.has(relic.id));
-  const total = purchasable.reduce((sum, relic) => sum + (relic.price ?? 0), 0);
+  const { ids, add, decrement, remove } = useCart();
+  const quantities = new Map<string, number>();
+  ids.forEach((id) => quantities.set(id, (quantities.get(id) ?? 0) + 1));
+  const held = [...quantities].map(([id, quantity]) => ({ product: relicById(id) ?? wearableById(id), quantity })).filter((line) => !!line.product);
+  const stock = useStock(held.map(({ product }) => product!.id));
+  const purchasable = held.filter(({ product }) => product && product.price != null && ("status" in product ? product.status === "AVAILABLE" : true) && !stock.blocked.has(product.id));
+  const total = purchasable.reduce((sum, { product, quantity }) => sum + (product?.price ?? 0) * quantity, 0);
 
   return (
     <div className="archive-field min-h-dvh text-fg">
@@ -21,7 +24,7 @@ function CartPage() {
           <h1>
             <img src="/brand/cart-word.webp" alt="CART" className="cart-mark" />
           </h1>
-          <p className="cart-held">{String(held.length).padStart(2, "0")}</p>
+          <p className="cart-held">{String(ids.length).padStart(2, "0")}</p>
         </div>
         <p className="mt-4 font-serif text-2xl text-parchment">What you found</p>
         {held.length === 0 ? (
@@ -34,22 +37,39 @@ function CartPage() {
         ) : (
           <>
             <ul className="cart-lines mt-8 divide-y divide-[rgba(85,232,255,0.35)] border-y border-[rgba(85,232,255,0.35)]">
-              {held.map((relic) => {
-                const blocked = relic.status !== "AVAILABLE" || stock.blocked.has(relic.id);
+              {held.map(({ product, quantity }) => {
+                if (!product) return null;
+                const isWearable = "series" in product;
+                const blocked = ("status" in product && product.status !== "AVAILABLE") || stock.blocked.has(product.id);
                 return (
-                  <li key={relic.id} className="flex gap-4 py-4">
-                    <Link to="/relics/$id" params={{ id: relic.id }} className="block w-24 shrink-0 bg-black">
-                      <img src={relic.image} alt="" className="aspect-[3/4] w-full object-contain" />
-                    </Link>
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      {relic.number ? <p className="font-mono text-xs tracking-widest text-gold">{relic.number}</p> : null}
-                      <Link to="/relics/$id" params={{ id: relic.id }} className="mt-1 font-display text-3xl leading-none text-parchment">
-                        {relic.name}
+                  <li key={product.id} className="flex gap-4 py-4">
+                    {isWearable ? (
+                      <Link to="/archive" search={{ wing: "wearables" }} className="block w-24 shrink-0 bg-black">
+                        <img src={product.image} alt="" className="aspect-[3/4] w-full object-contain" />
                       </Link>
-                      <p className="mt-2 font-mono text-sm text-gold">{relic.price != null ? inr(relic.price) : ""}</p>
-                      <p className="font-mono text-xs text-muted">QTY 1 · {relic.edition}</p>
+                    ) : (
+                      <Link to="/relics/$id" params={{ id: product.id }} className="block w-24 shrink-0 bg-black">
+                        <img src={product.image} alt="" className="aspect-[3/4] w-full object-contain" />
+                      </Link>
+                    )}
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      {product.number ? <p className="font-mono text-xs tracking-widest text-gold">{product.number}</p> : null}
+                      {isWearable ? (
+                        <Link to="/archive" search={{ wing: "wearables" }} className="mt-1 font-display text-3xl leading-none text-parchment">{product.name}</Link>
+                      ) : (
+                        <Link to="/relics/$id" params={{ id: product.id }} className="mt-1 font-display text-3xl leading-none text-parchment">{product.name}</Link>
+                      )}
+                      <p className="mt-2 font-mono text-sm text-gold">{product.price != null ? inr(product.price * quantity) : ""}</p>
+                      <p className="font-mono text-xs text-muted">QTY {quantity}{isWearable ? ` · SERIES ${product.series}` : ` · ${product.edition}`}</p>
+                      {isWearable ? (
+                        <div className="mt-3 inline-flex items-center gap-2 font-mono text-xs">
+                          <button type="button" aria-label={`Decrease ${product.name} quantity`} onClick={() => decrement(product.id)} className="min-h-11 min-w-11 border border-forest text-lg text-parchment">−</button>
+                          <span className="min-w-8 text-center text-cyan-100">{quantity}</span>
+                          <button type="button" aria-label={`Increase ${product.name} quantity`} onClick={() => add(product.id)} className="min-h-11 min-w-11 border border-forest text-lg text-parchment">+</button>
+                        </div>
+                      ) : null}
                       {blocked ? <p className="mt-2 font-mono text-xs tracking-widest text-muted">NOT AVAILABLE</p> : null}
-                      <button type="button" onClick={() => remove(relic.id)} className="cart-remove mt-auto inline-flex min-h-11 items-center self-start font-mono text-xs tracking-widest">
+                      <button type="button" onClick={() => remove(product.id)} className="cart-remove mt-auto inline-flex min-h-11 items-center self-start font-mono text-xs tracking-widest">
                         REMOVE
                       </button>
                     </div>
@@ -62,7 +82,7 @@ function CartPage() {
               <p className="font-display text-4xl text-gold">{inr(total)}</p>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fg">
-              These are one of one, so the quantity stays at 1. Shipping is added at checkout only if a charge has been configured. Nothing is paid on this page.
+              Pendant quantities are shown per design. Shipping is added at checkout only if a charge has been configured. Nothing is paid on this page.
             </p>
             {purchasable.length > 0 ? (
               <Link to="/checkout" className="cart-checkout mt-6 inline-flex min-h-11 items-center px-5 font-mono text-xs tracking-widest">

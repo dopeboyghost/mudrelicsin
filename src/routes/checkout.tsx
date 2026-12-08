@@ -205,7 +205,7 @@ function CheckoutPage() {
               ) : (
                 <p className="mt-4 text-sm text-muted">Pricing this dispatch.</p>
               )}
-              <p className="mt-3 text-xs leading-relaxed text-muted">One of one. Quantity stays at 1. The payable amount is calculated on the server from the archive prices.</p>
+              <p className="mt-3 text-xs leading-relaxed text-muted">The payable amount is calculated on the server from the archive prices.</p>
             </aside>
           </div>
         )}

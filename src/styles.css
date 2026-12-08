@@ -316,8 +316,206 @@
   max-height: 100%;
 }
 
+.relic-network {
+  position: relative;
+  margin-inline: auto;
+  max-width: 76rem;
+  padding-block: 1rem 2.5rem;
+  outline: none;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.relic-network-map {
+  position: relative;
+  width: 100%;
+  height: clamp(28rem, 76svh, 42rem);
+  min-height: 28rem;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, rgba(0, 229, 255, .055), transparent 44%);
+  touch-action: pan-y;
+}
+
+.relic-network-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.relic-network-lines line {
+  stroke: rgba(188, 201, 207, .21);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition: opacity .35s ease;
+}
+
+.relic-network-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(42cqw, 27rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 229, 255, .09), rgba(0, 229, 255, .025) 48%, transparent 72%);
+  filter: blur(12px);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.network-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  width: clamp(3.1rem, 8vw, 5rem);
+  height: clamp(4.5rem, 14svh, 7.25rem);
+  place-items: center;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(calc(-50% + var(--node-x)), calc(-50% + var(--node-y)));
+  transition: transform .58s cubic-bezier(.2,.8,.2,1), width .42s ease, height .42s ease, opacity .3s ease, filter .3s ease;
+  -webkit-tap-highlight-color: rgba(85, 232, 255, .2);
+}
+
+.network-node img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: saturate(.76) brightness(.82) drop-shadow(0 4px 12px rgba(0, 0, 0, .75));
+  animation: network-drift 8s ease-in-out var(--node-delay) infinite paused;
+  transition: filter .35s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+
+.relic-network.is-visible .network-node img { animation-play-state: running; }
+
+.network-node:not(.is-active):hover,
+.network-node:not(.is-active):focus-visible {
+  z-index: 2;
+  filter: drop-shadow(0 0 12px rgba(85, 232, 255, .35));
+}
+
+.network-node:not(.is-active):hover img,
+.network-node:not(.is-active):focus-visible img {
+  filter: saturate(1) brightness(1.05) drop-shadow(0 5px 14px rgba(85, 232, 255, .28));
+  transform: scale(1.08);
+}
+
+.network-node.is-active {
+  z-index: 3;
+  width: min(55cqw, 17rem);
+  height: min(44cqh, 22rem);
+  border-color: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 14px 28px rgba(0, 229, 255, .13));
+}
+
+.network-node.is-active img {
+  max-width: 100%;
+  max-height: 100%;
+  filter: saturate(.92) brightness(.98) drop-shadow(0 12px 24px rgba(0, 0, 0, .72));
+  animation-duration: 7s;
+}
+
+.network-node-label {
+  position: absolute;
+  top: calc(100% + .2rem);
+  left: 50%;
+  width: max-content;
+  max-width: 8rem;
+  padding: .24rem .35rem;
+  background: rgba(0, 0, 0, .78);
+  color: #c9faff;
+  font: 8px "IBM Plex Mono", monospace;
+  letter-spacing: .08em;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  text-transform: uppercase;
+  transform: translate(-50%, -3px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.network-node:not(.is-active):hover .network-node-label,
+.network-node:not(.is-active):focus-visible .network-node-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.network-active-mark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: .3rem .4rem;
+  background: rgba(0, 0, 0, .72);
+  color: rgba(169, 246, 255, .7);
+  font: 8px "IBM Plex Mono", monospace;
+  letter-spacing: .2em;
+  pointer-events: none;
+}
+
+.network-selection {
+  position: relative;
+  z-index: 4;
+  margin: -1.2rem auto 0;
+  max-width: 34rem;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.network-counter {
+  position: absolute;
+  right: max(1rem, calc((100% - 76rem) / 2));
+  bottom: 1.4rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: #d5faff;
+  font: 11px "IBM Plex Mono", monospace;
+  letter-spacing: .18em;
+}
+
+.network-counter-divider { color: rgba(255, 255, 255, .3); }
+
+.network-instruction {
+  position: absolute;
+  left: 1rem;
+  bottom: 1.45rem;
+  z-index: 4;
+  color: rgba(255, 255, 255, .32);
+  font: 8px "IBM Plex Mono", monospace;
+  letter-spacing: .15em;
+}
+
+@keyframes network-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wearable-info { transition-duration: 0.01ms; }
+  .network-node, .network-node img, .network-node-label, .relic-network-lines line { animation: none; transition-duration: 0.01ms; }
+}
+
+@media (max-width: 640px) {
+  .relic-network { margin-inline: -0.5rem; padding-block: .5rem 2rem; }
+  .relic-network-map { height: clamp(28rem, 68svh, 34rem); }
+  .network-node { width: clamp(2.85rem, 15vw, 3.4rem); height: clamp(4.25rem, 18svh, 5.25rem); }
+  .network-node.is-active { width: min(55cqw, 12rem); height: min(44cqh, 14rem); }
+  .network-active-mark { right: -.25rem; bottom: -.2rem; font-size: 7px; }
+  .network-selection { margin-top: -1rem; }
+  .network-instruction { bottom: .75rem; left: .7rem; font-size: 7px; }
+  .network-counter { right: .7rem; bottom: .7rem; }
 }
 
 .on-swirl {
