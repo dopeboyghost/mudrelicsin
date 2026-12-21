@@ -4,6 +4,8 @@ import { Radio } from "@/components/radio";
 import { WhatsAppChatLink } from "@/components/whatsapp";
 import { PolicySection } from "@/components/policy";
 import { byNumber, relics } from "@/data/catalog";
+import { SectionHeader } from "@/components/section-header";
+import { headers } from "@/data/headers";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -17,10 +19,7 @@ function Home() {
     <div className="archive-field min-h-dvh text-fg">
       <SiteHeader />
       <main>
-        <section className="archive-hero relative flex flex-col justify-end">
-          <img src="/archive/found.jpg" alt="Handmade relics gathered on black cloth" className="absolute inset-0 h-full w-full object-cover" />
-          <div className="hero-scrim absolute inset-0" />
-          <div className="relative px-4 py-8 sm:px-8 sm:py-12">
+        <SectionHeader slot={headers.home} variant="hero" className="archive-hero">
             <h1>
               <img src="/mud-relics-logo.webp" alt="MUD RELICS" className="brand-mark h-20 w-auto sm:h-28" />
             </h1>
@@ -29,11 +28,13 @@ function Home() {
               <br />
               You found it.
             </p>
-            <Link to="/archive" className="mt-6 inline-flex min-h-11 items-center bg-blood px-5 font-mono text-xs tracking-widest text-parchment">
-              ENTER THE ARCHIVE
+            <Link to="/archive" viewTransition className="portal-cta mt-7 inline-flex min-h-12 flex-col items-start justify-center gap-1 px-6 py-3 font-mono text-parchment">
+              <span className="inline-flex items-center gap-3 text-sm tracking-[0.22em]">
+                UNLOCK THE ARCHIVE <span className="portal-arrow" aria-hidden="true">→</span>
+              </span>
+              <span className="portal-clue text-[10px]">TAP TO DISCOVER</span>
             </Link>
-          </div>
-        </section>
+        </SectionHeader>
 
         <section id="roll" className="archive-anchor border-b border-forest bg-bg">
           <Roll relics={byNumber(relics)} />
@@ -54,7 +55,7 @@ function Home() {
         </section>
 
         <section className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-10 sm:px-6 lg:grid-cols-2">
-          <img src="/archive/chamber.jpg" alt="Lighter cases and a toothed ashtray in front of a skull" className="aspect-[3/4] w-full object-cover" />
+          <SectionHeader slot={{ ...headers.story, eyebrow: undefined }} variant="compact" />
           <div className="on-swirl">
             <p className="font-mono text-xs tracking-widest text-gold">THE ARCHIVE</p>
             <p className="mt-4 font-serif text-2xl leading-snug text-parchment sm:text-3xl">
@@ -88,7 +89,7 @@ function Home() {
               A collection of recovered objects, handmade artifacts and unusual relics.
             </p>
             <span className="mt-6 inline-flex min-h-11 items-center bg-blood px-5 font-mono text-xs tracking-widest text-parchment">
-              ENTER THE ARCHIVE →
+              UNLOCK THE ARCHIVE →
             </span>
           </div>
         </Link>
