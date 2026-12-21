@@ -1,24 +1,24 @@
-import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { inr } from "@/data/catalog";
 import { wearablePendants } from "@/data/wearables";
+import { track } from "@/lib/analytics";
+import { useCart } from "@/lib/cart";
+import { useStock } from "@/lib/payments/use-stock";
 
 const series = [
   { id: "001" as const, title: "SERIES 001" },
   { id: "002" as const, title: "SERIES 002" },
 ];
 
-function PendantCard({ pendant }: { pendant: (typeof wearablePendants)[number] }) {
-  const [open, setOpen] = useState(false);
+function PendantCard({ pendant, blocked }: { pendant: (typeof wearablePendants)[number]; blocked: boolean }) {
+  const cart = useCart();
+  const held = cart.has(pendant.id);
+  const open = pendant.status === "AVAILABLE" && !blocked;
+  const statusLabel = pendant.status !== "AVAILABLE" ? pendant.status : blocked ? "NOT AVAILABLE" : "AVAILABLE";
 
   return (
-    <article className="wearable-card group relative isolate overflow-hidden border border-cyan-200/25 bg-[#07090c]">
-      <button
-        type="button"
-        className="wearable-image-slot relative block w-full text-left"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        aria-label={`${open ? "Hide" : "Show"} ${pendant.name} details`}
-      >
+    <article className="wearable-card group relative isolate flex flex-col overflow-hidden border border-cyan-200/25 bg-[#07090c]">
+      <div className="wearable-image-slot relative block w-full">
         <img
           src={pendant.image}
           alt={`${pendant.name} pendant`}
@@ -27,21 +27,36 @@ function PendantCard({ pendant }: { pendant: (typeof wearablePendants)[number] }
           className="absolute inset-0 h-full w-full bg-black object-contain"
         />
         <span className="wearable-slot-mark">{pendant.number}</span>
-      </button>
-      <div
-        className={`wearable-info absolute inset-x-0 bottom-0 z-10 translate-y-full border-t border-cyan-200/40 bg-black/95 p-4 transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0 ${open ? "!translate-y-0" : ""}`}
-      >
+      </div>
+      <div className="wearable-info flex flex-1 flex-col border-t border-cyan-200/40 bg-black/95 p-4">
         <p className="font-mono text-[10px] tracking-[0.2em] text-cyan-300">{pendant.number} · SERIES {pendant.series}</p>
         <div className="mt-1 flex items-start justify-between gap-2">
           <h3 className="font-display text-3xl leading-none text-white">{pendant.name}</h3>
           <p className="shrink-0 font-mono text-sm text-cyan-200">{inr(pendant.price)}</p>
         </div>
-        <p className="mt-2 font-mono text-[10px] tracking-widest text-white/60">SIZE {pendant.size.toUpperCase()} · AVAILABLE</p>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] bg-gradient-to-t from-black/85 to-transparent p-4 pt-16 transition-opacity group-hover:opacity-0 group-focus-within:opacity-0">
-        <p className="font-mono text-[10px] tracking-widest text-cyan-200">{pendant.number}</p>
-        <h3 className="mt-1 font-display text-3xl leading-none text-white">{pendant.name}</h3>
-        <p className="mt-1 font-mono text-xs text-white/65">{inr(pendant.price)} · AVAILABLE</p>
+        <p className="mt-2 font-mono text-[10px] tracking-widest text-white/60">SIZE {pendant.size.toUpperCase()} · {statusLabel}</p>
+        {open ? (
+          held ? (
+            <Link
+              to="/cart"
+              className="cart-checkout mt-4 inline-flex min-h-11 w-full items-center justify-center px-2 font-mono text-[10px] tracking-widest"
+            >
+              IN THE CART
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => { track("add_to_cart", { currency: "INR", value: pendant.price, items: [{ item_id: pendant.id, item_name: pendant.name, price: pendant.price, quantity: 1 }] }); cart.add(pendant.id); }}
+              className="cart-checkout mt-4 inline-flex min-h-11 w-full items-center justify-center px-2 font-mono text-[10px] tracking-widest"
+            >
+              ADD TO CART
+            </button>
+          )
+        ) : (
+          <p className="mt-4 inline-flex min-h-11 w-full items-center justify-center border border-cyan-200/25 px-2 font-mono text-[10px] tracking-widest text-white/50">
+            {statusLabel}
+          </p>
+        )}
       </div>
     </article>
   );
@@ -49,6 +64,8 @@ function PendantCard({ pendant }: { pendant: (typeof wearablePendants)[number] }
 
 /** Rendered inside the existing Archive → Wearables filter, not as a second page. */
 export function WearableCatalog() {
+  const stock = useStock(wearablePendants.map((pendant) => pendant.id));
+
   return (
     <div className="wearable-field px-4 sm:px-6">
       <div className="mx-auto max-w-7xl">
@@ -67,7 +84,7 @@ export function WearableCatalog() {
             </div>
           </div>
           <p className="max-w-sm font-mono text-xs leading-6 text-white/55 lg:justify-self-end">
-            Hover over an artifact to reveal its details. Tap on mobile. Each object is shown in its own photograph.
+            One of one, like everything in the archive. Each object is shown in its own photograph. Add it to the cart to claim it.
           </p>
         </section>
         {series.map((group) => {
@@ -82,7 +99,7 @@ export function WearableCatalog() {
                 <p className="font-mono text-[10px] tracking-widest text-white/55">{String(pendants.length).padStart(2, "0")} OBJECTS</p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {pendants.map((pendant) => <PendantCard key={pendant.number} pendant={pendant} />)}
+                {pendants.map((pendant) => <PendantCard key={pendant.id} pendant={pendant} blocked={stock.blocked.has(pendant.id)} />)}
               </div>
             </section>
           );
