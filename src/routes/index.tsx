@@ -4,6 +4,7 @@ import { Radio } from "@/components/radio";
 import { WhatsAppChatLink } from "@/components/whatsapp";
 import { PolicySection } from "@/components/policy";
 import { byNumber, relics } from "@/data/catalog";
+import { wearablePendants } from "@/data/wearables";
 import { SectionHeader } from "@/components/section-header";
 import { headers } from "@/data/headers";
 
@@ -20,20 +21,46 @@ function Home() {
       <SiteHeader />
       <main>
         <SectionHeader slot={headers.home} variant="hero" className="archive-hero">
-            <h1>
-              <img src="/mud-relics-logo.webp" alt="MUD RELICS" className="brand-mark h-20 w-auto sm:h-28" />
-            </h1>
-            <p className="mt-6 max-w-sm font-serif text-2xl leading-tight tracking-wide text-parchment uppercase sm:text-4xl">
+            <p className="hero-eyebrow font-mono text-[11px] tracking-[0.42em] text-parchment/85 sm:text-xs">
+              HANDMADE CLAY&nbsp;&nbsp;ARTIFACTS
+            </p>
+            <svg className="hero-star" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M24 2 L28.5 19.5 L46 24 L28.5 28.5 L24 46 L19.5 28.5 L2 24 L19.5 19.5 Z" fill="#55e8ff" />
+              <ellipse cx="24" cy="24" rx="6.5" ry="4" fill="#000" />
+              <circle cx="24" cy="24" r="2" fill="#f3efe4" />
+            </svg>
+            <h1 className="hero-title">MUD RELICS</h1>
+            <p className="mt-4 font-serif text-xl leading-snug tracking-[0.14em] text-parchment uppercase sm:text-3xl">
               You didn't buy it.
               <br />
               You found it.
             </p>
-            <Link to="/archive" viewTransition className="portal-cta mt-7 inline-flex min-h-12 flex-col items-start justify-center gap-1 px-6 py-3 font-mono text-parchment">
-              <span className="inline-flex items-center gap-3 text-sm tracking-[0.22em]">
-                UNLOCK THE ARCHIVE <span className="portal-arrow" aria-hidden="true">→</span>
-              </span>
-              <span className="portal-clue text-[10px]">TAP TO DISCOVER</span>
-            </Link>
+            <p className="mt-8 font-mono text-[11px] tracking-[0.34em] text-parchment/90 sm:text-xs">
+              {relics.length + wearablePendants.length} RELICS. NOT ALL HAVE BEEN FOUND.
+            </p>
+            <span className="portal-frame mt-4">
+              <span className="portal-corner portal-corner--tl" aria-hidden="true" />
+              <span className="portal-corner portal-corner--br" aria-hidden="true" />
+              <Link to="/archive" viewTransition className="portal-cta inline-flex min-h-14 items-center justify-center gap-3 px-8 py-4 text-parchment sm:px-12">
+                <span className="portal-label">UNLOCK THE ARCHIVE</span>
+                <span className="portal-arrow" aria-hidden="true">→</span>
+              </Link>
+            </span>
+            <p className="portal-clue mt-4 font-mono text-[10px] tracking-[0.42em]">— TAP TO DISCOVER —</p>
+            <nav className="hero-cats mt-9" aria-label="Relic categories">
+              {[
+                { label: "LIGHTER SHELLS", wing: "flame" as const, icon: "M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z" },
+                { label: "RING HOLDERS", wing: "catchalls" as const, icon: "M2 12 Q12 4 22 12 Q12 20 2 12 M12 9.5 a2.5 2.5 0 1 0 0.01 0" },
+                { label: "ASH TRAYS", wing: "catchalls" as const, icon: "M12 4 L21 20 L3 20 Z M12 11 L16.5 20 L7.5 20 Z" },
+                { label: "INCENSE HOLDERS", wing: "smoke-rituals" as const, icon: "M12 12 m-2 0 a2 2 0 1 1 4 0 a4.5 4.5 0 1 1 -9 0 a7 7 0 1 1 14 0" },
+                { label: "JARS & MORE", wing: "vessels" as const, icon: "M5 4 L19 20 M19 4 L5 20 M5 4 h4 M19 4 h-4" },
+              ].map((cat) => (
+                <Link key={cat.label} to="/archive" search={{ wing: cat.wing }} className="hero-cat">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={cat.icon} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
+                  <span>{cat.label}</span>
+                </Link>
+              ))}
+            </nav>
         </SectionHeader>
 
         <section id="roll" className="archive-anchor border-b border-forest bg-bg">
