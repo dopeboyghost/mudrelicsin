@@ -36,7 +36,7 @@ function Home() {
               You found it.
             </p>
             <p className="mt-8 font-mono text-[11px] tracking-[0.34em] text-parchment/90 sm:text-xs">
-              {relics.length + wearablePendants.length} RELICS. NOT ALL HAVE BEEN FOUND.
+              {relics.filter((relic) => relic.status === "AVAILABLE").length + wearablePendants.filter((pendant) => pendant.status === "AVAILABLE").length} RELICS. NOT ALL HAVE BEEN FOUND.
             </p>
             <span className="portal-frame mt-4">
               <span className="portal-corner portal-corner--tl" aria-hidden="true" />
