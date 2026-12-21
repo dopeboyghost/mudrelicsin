@@ -476,9 +476,9 @@ a.border-gold:hover {
 
 /* --- Visual update: portal CTA + section headers --- */
 .section-header img {
-  /* Grade bright banner photos toward the underground identity
+  /* Old black-cloth photos are already dark; light grade only,
      without altering the original files. */
-  filter: saturate(.82) brightness(.8) contrast(1.06);
+  filter: saturate(1) brightness(.92) contrast(1.04);
 }
 .section-header-scrim {
   background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.58) 55%, rgba(0,0,0,.92));
@@ -519,7 +519,7 @@ a.border-gold:hover {
 
 /* --- Vibe pass (Arjen reference mockup): near-black hero --- */
 .archive-hero { background: #000; }
-.archive-hero img { filter: saturate(.9) brightness(.55) contrast(1.1); }
+.archive-hero img { filter: saturate(1) brightness(.78) contrast(1.06); }
 .archive-hero .section-header-scrim {
   background:
     radial-gradient(60% 42% at 8% 30%, rgba(106,42,212,.34), transparent 70%),
