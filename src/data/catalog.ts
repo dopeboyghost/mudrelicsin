@@ -1,3 +1,5 @@
+import { wearablePendants } from "./wearables.ts";
+
 export type Kind = "holder" | "lighter" | "ring" | "other";
 export type Status = "AVAILABLE" | "SOLD" | "HELD";
 
@@ -23,6 +25,8 @@ export type Relic = {
   year: number;
   kind: Kind;
   frames?: string[];
+  dimensions?: string;
+  care?: string;
 };
 
 const shot = (n: number) => `/relics/cut/IMG_${n}.webp`;
@@ -951,8 +955,34 @@ export function byNumber(list: Relic[]) {
   });
 }
 
+// Pendants are sellable through the same cart/checkout as relics (1-of-1,
+// server-priced) but live in their own archive section, so they are mapped
+// here rather than added to the relics array.
+const pendantRelics: Relic[] = wearablePendants.map((pendant) => ({
+  id: pendant.id,
+  number: pendant.number,
+  name: pendant.name.toUpperCase(),
+  artistLabel: "DBG",
+  city: "KOCHI",
+  edition: "1 OF 1",
+  price: pendant.price,
+  status: pendant.status,
+  category: "PENDANTS",
+  rarity: "ONE OF ONE",
+  symbol: "",
+  origin: "KOCHI",
+  lore: "",
+  explain: "Handmade pendant. Tiny artifact made to leave the archive.",
+  image: pendant.image,
+  material: "AIRDRY, MOULDIT",
+  year: 2026,
+  kind: "other",
+  dimensions: pendant.dimensions,
+  care: pendant.care,
+}));
+
 export function relicById(id: string) {
-  return relics.find((relic) => relic.id === id);
+  return relics.find((relic) => relic.id === id) ?? pendantRelics.find((relic) => relic.id === id);
 }
 
 export function inr(price: number) {

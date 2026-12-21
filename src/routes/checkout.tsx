@@ -208,6 +208,7 @@ function CheckoutPage() {
                 <p className="mt-4 text-sm text-muted">Pricing this dispatch.</p>
               )}
               <p className="mt-3 text-xs leading-relaxed text-muted">One of one. Quantity stays at 1. Ships across India · ₹99 · Free above ₹1,499 · Dispatched from Kochi in 3–5 days. The payable amount is calculated on the server from the archive prices.</p>
+              <a href="/#faq" className="mt-3 inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">SHIPPING · DAMAGE GUARANTEE · CARE · CUSTOM</a>
             </aside>
           </div>
         )}

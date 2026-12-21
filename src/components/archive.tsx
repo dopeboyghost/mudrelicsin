@@ -163,6 +163,10 @@ export function Roll({ relics }: { relics: Relic[] }) {
               <img
                 src={relic.image}
                 alt={relic.name}
+                loading="lazy"
+                decoding="async"
+                width={600}
+                height={800}
                 draggable={false}
                 className="relic-float aspect-[3/4] w-full object-contain"
                 style={{ animationDelay: `${i * 0.4}s` }}
@@ -191,7 +195,7 @@ export function RelicCard({ relic }: { relic: Relic }) {
   return (
     <Link to="/relics/$id" params={{ id: relic.id }} className="block bg-surface">
       <div className="flex aspect-square items-center justify-center bg-bg">
-        <img src={relic.image} alt={relic.name} loading="lazy" decoding="async" className="h-[88%] w-[88%] object-contain" />
+        <img src={relic.image} alt={relic.name} loading="lazy" decoding="async" width={600} height={600} className="h-[88%] w-[88%] object-contain" />
       </div>
       <div className="space-y-1 px-3 py-3">
         {relic.number ? <p className="font-mono text-xs tracking-widest text-gold">{relic.number}</p> : null}
