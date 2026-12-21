@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/archive";
 import { useCart } from "@/lib/cart";
 import { formatPaise } from "@/lib/payments/use-stock";
+import { track } from "@/lib/analytics";
 
 export const Route = createFileRoute("/checkout")({ component: CheckoutPage });
 
@@ -39,7 +40,7 @@ function CheckoutPage() {
         if (cancel) return;
         setConfigured(Boolean(result.body.paymentsConfigured));
         setTaxConfigured(Boolean(result.body.taxConfigured));
-        if (result.body.quote) setQuote(result.body.quote);
+        if (result.body.quote) { setQuote(result.body.quote); track("begin_checkout", { currency: "INR", value: result.body.quote.amountPaise / 100, items: result.body.quote.lines.map((l: Line) => ({ item_id: l.id, item_name: l.name, price: l.pricePaise / 100, quantity: l.quantity })) }); }
         else setError(result.body.error ?? "These pieces could not be quoted.");
       })
       .catch(() => {
@@ -90,6 +91,7 @@ function CheckoutPage() {
         });
         const result = await verified.json();
         if (!verified.ok || !result.paid) throw new Error(result.error ?? "Payment was not confirmed.");
+        track("purchase", { transaction_id: body.orderId, currency: "INR", value: quote ? quote.amountPaise / 100 : undefined, items: quote?.lines.map((l) => ({ item_id: l.id, item_name: l.name, price: l.pricePaise / 100, quantity: l.quantity })) });
         clear();
         navigate({ to: "/orders/$id", params: { id: body.orderId }, search: { t: body.token } });
       }, async () => {
@@ -133,7 +135,7 @@ function CheckoutPage() {
             <section>
               {configured === false ? (
                 <p className="border border-forest bg-surface p-4 text-sm leading-relaxed text-fg">
-                  Razorpay is not connected on this archive yet. You can review the dispatch, but Pay now will not take money until the merchant keys are added.
+                  The till is resting. You can review the dispatch, but Pay now will not take money right now — settle it with the makers on WhatsApp instead.
                 </p>
               ) : null}
               {step === "details" ? (
@@ -182,7 +184,7 @@ function CheckoutPage() {
               <ul className="mt-4 divide-y divide-forest">
                 {(quote?.lines ?? []).map((line) => (
                   <li key={line.id} className="flex gap-3 py-3">
-                    <img src={line.image} alt="" className="h-20 w-16 object-contain" />
+                    <img src={line.image} alt={line.name} className="h-20 w-16 object-contain" />
                     <div>
                       <p className="font-mono text-xs text-gold">{line.number}</p>
                       <p className="font-display text-2xl leading-none">{line.name}</p>

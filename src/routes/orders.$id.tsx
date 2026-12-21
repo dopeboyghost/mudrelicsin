@@ -79,7 +79,7 @@ function OrderPage() {
             <ul className="mt-6 divide-y divide-forest border-y border-forest">
               {order.items.map((item) => (
                 <li key={item.id} className="flex gap-4 py-4">
-                  <img src={item.image} alt="" className="h-24 w-20 object-contain" />
+                  <img src={item.image} alt={item.name} className="h-24 w-20 object-contain" />
                   <div>
                     <p className="font-mono text-xs text-gold">{item.number}</p>
                     <p className="font-display text-3xl leading-none">{item.name}</p>

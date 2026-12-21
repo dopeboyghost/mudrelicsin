@@ -97,7 +97,7 @@ function Home() {
             <p className="font-mono text-xs tracking-widest text-gold">ARCHIVE DISPATCH</p>
             <h2 className="mt-3 max-w-lg font-serif text-3xl leading-tight text-parchment">New recoveries leave Kochi in small numbers.</h2>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fg">
-              There is no mailing list on this archive. The objects are the dispatch. Nothing here is charged until you settle it with the makers.
+              There is no mailing list on this archive. The objects are the dispatch. Claim one here — secure checkout via Razorpay, UPI, cards, netbanking. Or settle it with the makers on WhatsApp.
             </p>
             <Link to="/archive" className="mt-6 inline-flex min-h-11 items-center border border-gold px-5 font-mono text-xs tracking-widest text-parchment">
               OPEN THE FULL ARCHIVE
@@ -111,7 +111,7 @@ function Home() {
       <footer className="on-swirl mx-auto max-w-6xl px-4 py-8 pb-24 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <p className="font-mono text-xs text-muted">DBG × PARU · KOCHI</p>
-          <p className="font-mono text-xs text-gold">MUD RELICS</p>
+          <a href="https://www.instagram.com/mudrelics.in" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">@MUDRELICS.IN</a>
         </div>
         <div className="mt-6 max-w-md border-t border-forest pt-6">
           <p className="text-sm leading-relaxed text-fg">Found something you like? Speak directly to us on WhatsApp.</p>
