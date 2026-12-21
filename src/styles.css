@@ -474,8 +474,13 @@ a.border-gold:hover {
 }
 
 /* --- Visual update: portal CTA + section headers --- */
+.section-header img {
+  /* Grade bright banner photos toward the underground identity
+     without altering the original files. */
+  filter: saturate(.82) brightness(.8) contrast(1.06);
+}
 .section-header-scrim {
-  background: linear-gradient(180deg, rgba(0,0,0,.38), rgba(0,0,0,.55) 55%, rgba(0,0,0,.88));
+  background: linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.58) 55%, rgba(0,0,0,.92));
 }
 .section-header .text-parchment { text-shadow: 0 2px 18px rgba(8,0,24,.85); }
 
