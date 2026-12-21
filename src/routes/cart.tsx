@@ -1,17 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/archive";
 import { inr, relicById } from "@/data/catalog";
+import { wearablePendants } from "@/data/wearables";
+import { track } from "@/lib/analytics";
 import { useCart } from "@/lib/cart";
 import { useStock } from "@/lib/payments/use-stock";
 
 export const Route = createFileRoute("/cart")({ component: CartPage });
 
 function CartPage() {
-  const { ids, remove } = useCart();
+  const { ids, add, remove } = useCart();
   const held = ids.map((id) => relicById(id)).filter((relic) => !!relic);
   const stock = useStock(held.map((relic) => relic.id));
   const purchasable = held.filter((relic) => relic.status === "AVAILABLE" && relic.price != null && !stock.blocked.has(relic.id));
   const total = purchasable.reduce((sum, relic) => sum + (relic.price ?? 0), 0);
+  const ritual = wearablePendants.filter((pendant) => pendant.status === "AVAILABLE" && !ids.includes(pendant.id)).slice(0, 3);
 
   return (
     <div className="archive-field min-h-dvh text-fg">
@@ -68,6 +71,29 @@ function CartPage() {
               <Link to="/checkout" className="cart-checkout mt-6 inline-flex min-h-11 items-center px-5 font-mono text-xs tracking-widest">
                 CHECKOUT
               </Link>
+            ) : null}
+            {ritual.length > 0 ? (
+              <section className="mt-12 border-t border-[rgba(85,232,255,0.35)] pt-8">
+                <p className="font-mono text-xs tracking-[0.22em] text-gold">COMPLETE THE RITUAL</p>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-fg">Tiny artifacts made to leave the archive. One of one, like everything you found.</p>
+                <ul className="mt-6 grid grid-cols-3 gap-3">
+                  {ritual.map((pendant) => (
+                    <li key={pendant.id} className="bg-black p-2">
+                      <img src={pendant.image} alt={pendant.name} loading="lazy" decoding="async" width={400} height={400} className="aspect-square w-full object-contain" />
+                      <p className="mt-2 font-mono text-[10px] tracking-widest text-gold">{pendant.number}</p>
+                      <p className="font-display text-xl leading-none text-parchment">{pendant.name}</p>
+                      <p className="mt-1 font-mono text-xs text-gold">{inr(pendant.price)}</p>
+                      <button
+                        type="button"
+                        onClick={() => { track("add_to_cart", { currency: "INR", value: pendant.price, items: [{ item_id: pendant.id, item_name: pendant.name, price: pendant.price, quantity: 1 }] }); add(pendant.id); }}
+                        className="cart-checkout mt-3 inline-flex min-h-11 w-full items-center justify-center px-2 font-mono text-[10px] tracking-widest"
+                      >
+                        ADD TO CART
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
           </>
         )}

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { RelicCard, Roll, SiteHeader } from "@/components/archive";
 import { Radio } from "@/components/radio";
 import { WhatsAppChatLink } from "@/components/whatsapp";
+import { PolicySection } from "@/components/policy";
 import { byNumber, relics } from "@/data/catalog";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -105,12 +106,14 @@ function Home() {
           </div>
         </section>
       </main>
+      <PolicySection />
       <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
         <Radio />
       </div>
       <footer className="on-swirl mx-auto max-w-6xl px-4 py-8 pb-24 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <p className="font-mono text-xs text-muted">DBG × PARU · KOCHI</p>
+          <a href="#faq" className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">SHIPPING · DAMAGE · CARE · CUSTOM</a>
           <a href="https://www.instagram.com/mudrelics.in" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-mono text-xs tracking-widest text-gold">@MUDRELICS.IN</a>
         </div>
         <div className="mt-6 max-w-md border-t border-forest pt-6">

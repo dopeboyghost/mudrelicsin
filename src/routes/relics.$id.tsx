@@ -134,6 +134,9 @@ function RelicPage() {
             {relic.condition ? <Row label="Condition" value={relic.condition} /> : null}
             {relic.price != null ? <Row label="Price" value={inr(relic.price)} /> : null}
             <Row label="Availability" value={open ? "Available" : relic.status === "SOLD" ? "Sold" : "Held"} />
+            {relic.dimensions ? <Row label="Size" value={relic.dimensions} /> : null}
+            <Row label="Care" value={relic.care ?? "Sealed against light moisture · wipe with a dry cloth · handle with care"} />
+            <Row label="Dispatch" value="Kochi · 3–5 days · ₹99, free above ₹1,499" />
             <Row label="Made by" value={`${relic.artistLabel} · ${relic.city}`} />
           </dl>
           <div className="mt-8 grid grid-cols-2 gap-3">
