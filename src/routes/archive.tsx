@@ -4,6 +4,8 @@ import { Radio } from "@/components/radio";
 import { WearableCatalog } from "@/components/wearable-catalog";
 import { WhatsAppChatLink } from "@/components/whatsapp";
 import { byNumber, relics, type Relic } from "@/data/catalog";
+import { SectionHeader } from "@/components/section-header";
+import { headers } from "@/data/headers";
 
 const flameCombos = new Set(["001", "002", "003", "004", "034", "035", "036"]);
 const catchallIds = new Set(["006", "009"]);
@@ -79,16 +81,9 @@ function ArchivePage() {
     <div className="archive-field min-h-dvh text-fg">
       <SiteHeader />
       <main>
-        <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-          <div className="on-swirl">
-            <p className="font-mono text-xs tracking-widest text-gold">CLASSIFIED COLLECTION</p>
-            <h1 className="mt-3 font-serif text-5xl tracking-wide text-parchment sm:text-6xl">ARCHIVE</h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-fg">
-              A collection of recovered objects, handmade artifacts and unusual relics.
-            </p>
-            <p className="mt-3 font-mono text-xs text-muted">{relics.length} OBJECTS · KOCHI</p>
-          </div>
-        </section>
+        <SectionHeader slot={headers.archive} variant="standard" headingLevel={1}>
+          <p className="mt-3 font-mono text-xs text-muted">{relics.length} OBJECTS · KOCHI</p>
+        </SectionHeader>
 
         {wing ? null : (
           <section className="archive-anchor border-y border-forest bg-bg">
