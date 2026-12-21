@@ -7,6 +7,7 @@ import { byNumber, inr, relicById, relics, type Relic } from "@/data/catalog";
 import { recordFor } from "@/data/records";
 import { useCart } from "@/lib/cart";
 import { useStock } from "@/lib/payments/use-stock";
+import { freeShippingPromoActive, shippingLine } from "@/lib/shipping-copy";
 
 export const Route = createFileRoute("/relics/$id")({
   component: RelicPage,
@@ -124,7 +125,7 @@ function RelicPage() {
           ) : relic.price != null ? (
             <p className="mt-5 font-mono text-xs tracking-widest text-muted">{relic.status}</p>
           ) : null}
-          <p className="mt-4 font-mono text-xs leading-relaxed tracking-widest text-muted">Ships across India · ₹99 · Free above ₹1,499 · Dispatched from Kochi in 3–5 days.</p>
+          <p className="mt-4 font-mono text-xs leading-relaxed tracking-widest text-muted">{shippingLine()}</p>
           <RelicEnquiry relic={relic} />
           {relic.explain ? <p className="mt-6 max-w-md text-base leading-relaxed text-fg">{relic.explain}</p> : null}
           <dl className="mt-8 border-t border-forest font-mono text-sm">
@@ -136,7 +137,7 @@ function RelicPage() {
             <Row label="Availability" value={open ? "Available" : relic.status === "SOLD" ? "Sold" : "Held"} />
             {relic.dimensions ? <Row label="Size" value={relic.dimensions} /> : null}
             <Row label="Care" value={relic.care ?? "Sealed against light moisture · wipe with a dry cloth · handle with care"} />
-            <Row label="Dispatch" value="Kochi · 3–5 days · ₹99, free above ₹1,499" />
+            <Row label="Dispatch" value={freeShippingPromoActive() ? "Kochi · 3–5 days · Free shipping till Dec 31" : "Kochi · 3–5 days · ₹99, free above ₹1,499"} />
             <Row label="Made by" value={`${relic.artistLabel} · ${relic.city}`} />
           </dl>
           <div className="mt-8 grid grid-cols-2 gap-3">

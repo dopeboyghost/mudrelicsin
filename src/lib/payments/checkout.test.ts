@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
-import { hashToken, paiseFromRupees, quoteRelics, readMoneyEnv, tokensMatch, totals } from "./money.ts";
+import { freeShippingActive, hashToken, paiseFromRupees, quoteRelics, readMoneyEnv, shippingFor, tokensMatch, totals } from "./money.ts";
 import { claimRelic, holdRelic, markPaid, markRefunded, releaseHolds, rememberEvent, type Queryable } from "./stock.ts";
 
 const require = createRequire(import.meta.url);
@@ -40,18 +40,45 @@ test("shipping defaults to the approved policy and env can override it", () => {
 });
 
 test("shipping is flat below the threshold and free at or above it", () => {
-  const below = quoteRelics(["005"], paiseFromRupees(99), 0, paiseFromRupees(1499));
+  const below = quoteRelics(["005"], paiseFromRupees(99), 0, paiseFromRupees(1499), new Date("2027-01-15T00:00:00Z"));
   assert.equal(below.ok, true);
   if (!below.ok) return;
   assert.equal(below.quote.subtotalPaise, paiseFromRupees(699));
   assert.equal(below.quote.shippingPaise, paiseFromRupees(99));
   assert.equal(below.quote.amountPaise, paiseFromRupees(699 + 99));
-  const above = quoteRelics(["005", "019"], paiseFromRupees(99), 0, paiseFromRupees(1499));
+  const above = quoteRelics(["005", "019"], paiseFromRupees(99), 0, paiseFromRupees(1499), new Date("2027-01-15T00:00:00Z"));
   assert.equal(above.ok, true);
   if (!above.ok) return;
   assert.equal(above.quote.subtotalPaise, paiseFromRupees(699 + 1699));
   assert.equal(above.quote.shippingPaise, 0);
   assert.equal(above.quote.amountPaise, above.quote.subtotalPaise);
+});
+
+test("free shipping promo runs through Dec 31 IST then policy resumes", () => {
+  const flat = paiseFromRupees(99);
+  const threshold = paiseFromRupees(1499);
+  const small = paiseFromRupees(699);
+  // During promo: free even below threshold.
+  assert.equal(shippingFor(small, flat, threshold, new Date("2026-12-21T12:00:00Z")), 0);
+  // Dec 31 23:59 IST = 18:29 UTC — still free.
+  assert.equal(freeShippingActive(new Date("2026-12-31T18:29:00Z")), true);
+  assert.equal(shippingFor(small, flat, threshold, new Date("2026-12-31T18:29:00Z")), 0);
+  // Jan 1 00:00 IST = Dec 31 18:30 UTC — promo over, flat resumes below threshold.
+  assert.equal(freeShippingActive(new Date("2026-12-31T18:30:00Z")), false);
+  assert.equal(shippingFor(small, flat, threshold, new Date("2026-12-31T18:30:00Z")), flat);
+  // After expiry, free above threshold still applies.
+  assert.equal(shippingFor(paiseFromRupees(2398), flat, threshold, new Date("2027-01-15T00:00:00Z")), 0);
+  // Quote path honours it end to end.
+  const quoted = quoteRelics(["005"], flat, 0, threshold, new Date("2026-12-25T00:00:00Z"));
+  assert.equal(quoted.ok, true);
+  if (quoted.ok) assert.equal(quoted.quote.shippingPaise, 0);
+  // Kill-switch / override via env.
+  assert.equal(readMoneyEnv({}).ok && readMoneyEnv({}).freeShippingUntil, "2026-12-31");
+  const off = readMoneyEnv({ FREE_SHIPPING_UNTIL: "off" });
+  assert.equal(off.ok, true);
+  if (off.ok) assert.equal(off.freeShippingUntil, null);
+  assert.equal(shippingFor(small, flat, threshold, new Date("2026-12-21T12:00:00Z"), null), flat);
+  assert.equal(readMoneyEnv({ FREE_SHIPPING_UNTIL: "31-12-2026" }).ok, false);
 });
 
 test("sold and unpriced relics are refused", () => {
