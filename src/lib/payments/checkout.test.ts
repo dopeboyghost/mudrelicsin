@@ -23,13 +23,35 @@ test("server quote uses catalogue prices and ignores a client total", () => {
   assert.equal(taxed.taxPaise, Math.round(((quoted.quote.subtotalPaise + 5000) * 1800) / 10000));
 });
 
-test("empty shipping and tax config means zero, not an invented rate", () => {
+test("shipping defaults to the approved policy and env can override it", () => {
   const money = readMoneyEnv({});
   assert.equal(money.ok, true);
   if (!money.ok) return;
-  assert.equal(money.shippingPaise, 0);
+  assert.equal(money.shippingPaise, paiseFromRupees(99));
+  assert.equal(money.freeShippingThresholdPaise, paiseFromRupees(1499));
   assert.equal(money.taxBps, 0);
   assert.equal(readMoneyEnv({ SHIPPING_INR: "nope" }).ok, false);
+  assert.equal(readMoneyEnv({ FREE_SHIPPING_THRESHOLD_INR: "nope" }).ok, false);
+  const overridden = readMoneyEnv({ SHIPPING_INR: "149", FREE_SHIPPING_THRESHOLD_INR: "1999" });
+  assert.equal(overridden.ok, true);
+  if (!overridden.ok) return;
+  assert.equal(overridden.shippingPaise, paiseFromRupees(149));
+  assert.equal(overridden.freeShippingThresholdPaise, paiseFromRupees(1999));
+});
+
+test("shipping is flat below the threshold and free at or above it", () => {
+  const below = quoteRelics(["005"], paiseFromRupees(99), 0, paiseFromRupees(1499));
+  assert.equal(below.ok, true);
+  if (!below.ok) return;
+  assert.equal(below.quote.subtotalPaise, paiseFromRupees(699));
+  assert.equal(below.quote.shippingPaise, paiseFromRupees(99));
+  assert.equal(below.quote.amountPaise, paiseFromRupees(699 + 99));
+  const above = quoteRelics(["005", "019"], paiseFromRupees(99), 0, paiseFromRupees(1499));
+  assert.equal(above.ok, true);
+  if (!above.ok) return;
+  assert.equal(above.quote.subtotalPaise, paiseFromRupees(699 + 1699));
+  assert.equal(above.quote.shippingPaise, 0);
+  assert.equal(above.quote.amountPaise, above.quote.subtotalPaise);
 });
 
 test("sold and unpriced relics are refused", () => {
