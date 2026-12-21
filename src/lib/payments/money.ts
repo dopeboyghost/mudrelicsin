@@ -51,12 +51,25 @@ export function totals(subtotalPaise: number, shippingPaise: number, taxBps: num
 
 export const DEFAULT_SHIPPING_INR = 99;
 export const DEFAULT_FREE_SHIPPING_THRESHOLD_INR = 1499;
+// Year-end promo: free shipping on every order through this date (IST).
+// Override or kill via FREE_SHIPPING_UNTIL env ("off" disables, or a
+// YYYY-MM-DD date). After it passes, flat/threshold policy resumes alone.
+export const DEFAULT_FREE_SHIPPING_UNTIL = "2026-12-31";
 
-export function shippingFor(subtotalPaise: number, flatShippingPaise: number, freeShippingThresholdPaise: number) {
+export function istDateString(now: Date) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+export function freeShippingActive(now: Date, freeShippingUntil: string | null = DEFAULT_FREE_SHIPPING_UNTIL) {
+  return freeShippingUntil !== null && istDateString(now) <= freeShippingUntil;
+}
+
+export function shippingFor(subtotalPaise: number, flatShippingPaise: number, freeShippingThresholdPaise: number, now: Date = new Date(), freeShippingUntil: string | null = DEFAULT_FREE_SHIPPING_UNTIL) {
+  if (freeShippingActive(now, freeShippingUntil)) return 0;
   return freeShippingThresholdPaise > 0 && subtotalPaise >= freeShippingThresholdPaise ? 0 : flatShippingPaise;
 }
 
-export function quoteRelics(ids: string[], flatShippingPaise: number, taxBps: number, freeShippingThresholdPaise = DEFAULT_FREE_SHIPPING_THRESHOLD_INR * 100): { ok: true; quote: Quote } | { ok: false; error: string; unavailable: string[] } {
+export function quoteRelics(ids: string[], flatShippingPaise: number, taxBps: number, freeShippingThresholdPaise = DEFAULT_FREE_SHIPPING_THRESHOLD_INR * 100, now: Date = new Date(), freeShippingUntil: string | null = DEFAULT_FREE_SHIPPING_UNTIL): { ok: true; quote: Quote } | { ok: false; error: string; unavailable: string[] } {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return { ok: false, error: "The cart is empty.", unavailable: [] };
   if (unique.length > 12) return { ok: false, error: "Too many pieces in one dispatch.", unavailable: [] };
@@ -81,7 +94,7 @@ export function quoteRelics(ids: string[], flatShippingPaise: number, taxBps: nu
     return { ok: false, error: "One of these pieces is not available.", unavailable };
   }
   const subtotalPaise = lines.reduce((sum, line) => sum + line.pricePaise, 0);
-  return { ok: true, quote: { lines, ...totals(subtotalPaise, shippingFor(subtotalPaise, flatShippingPaise, freeShippingThresholdPaise), taxBps) } };
+  return { ok: true, quote: { lines, ...totals(subtotalPaise, shippingFor(subtotalPaise, flatShippingPaise, freeShippingThresholdPaise, now, freeShippingUntil), taxBps) } };
 }
 
 function sellable(relic: Relic | undefined): relic is Relic & { price: number } {
@@ -92,10 +105,12 @@ export function readMoneyEnv(source: Record<string, string | undefined>) {
   const shipping = readWhole(source.SHIPPING_INR, "SHIPPING_INR", 0, 100000, DEFAULT_SHIPPING_INR);
   const freeThreshold = readWhole(source.FREE_SHIPPING_THRESHOLD_INR, "FREE_SHIPPING_THRESHOLD_INR", 0, 1000000, DEFAULT_FREE_SHIPPING_THRESHOLD_INR);
   const taxBps = readWhole(source.TAX_BPS, "TAX_BPS", 0, 10000);
+  const freeUntil = readFreeShippingUntil(source.FREE_SHIPPING_UNTIL);
   if (!shipping.ok) return shipping;
   if (!freeThreshold.ok) return freeThreshold;
   if (!taxBps.ok) return taxBps;
-  return { ok: true as const, shippingPaise: shipping.value * 100, freeShippingThresholdPaise: freeThreshold.value * 100, taxBps: taxBps.value, taxConfigured: source.TAX_BPS?.trim() !== undefined && source.TAX_BPS.trim() !== "" };
+  if (!freeUntil.ok) return freeUntil;
+  return { ok: true as const, shippingPaise: shipping.value * 100, freeShippingThresholdPaise: freeThreshold.value * 100, freeShippingUntil: freeUntil.value, taxBps: taxBps.value, taxConfigured: source.TAX_BPS?.trim() !== undefined && source.TAX_BPS.trim() !== "" };
 }
 
 function readWhole(raw: string | undefined, name: string, min: number, max: number, fallback = 0) {
@@ -105,4 +120,14 @@ function readWhole(raw: string | undefined, name: string, min: number, max: numb
     return { ok: false as const, error: `${name} must be a whole number from ${min} to ${max}.` };
   }
   return { ok: true as const, value };
+}
+
+function readFreeShippingUntil(raw: string | undefined) {
+  if (raw == null || raw.trim() === "") return { ok: true as const, value: DEFAULT_FREE_SHIPPING_UNTIL as string | null };
+  const value = raw.trim().toLowerCase();
+  if (value === "off" || value === "none") return { ok: true as const, value: null };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) {
+    return { ok: false as const, error: "FREE_SHIPPING_UNTIL must be YYYY-MM-DD or off." };
+  }
+  return { ok: true as const, value: value as string | null };
 }

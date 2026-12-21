@@ -5,6 +5,7 @@ import { wearablePendants } from "@/data/wearables";
 import { track } from "@/lib/analytics";
 import { useCart } from "@/lib/cart";
 import { useStock } from "@/lib/payments/use-stock";
+import { shippingLine } from "@/lib/shipping-copy";
 
 export const Route = createFileRoute("/cart")({ component: CartPage });
 
@@ -65,7 +66,7 @@ function CartPage() {
               <p className="font-display text-4xl text-gold">{inr(total)}</p>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fg">
-              These are one of one, so the quantity stays at 1. Ships across India · ₹99 · Free above ₹1,499 · Dispatched from Kochi in 3–5 days. Nothing is paid on this page.
+              These are one of one, so the quantity stays at 1. {shippingLine()} Nothing is paid on this page.
             </p>
             {purchasable.length > 0 ? (
               <Link to="/checkout" className="cart-checkout mt-6 inline-flex min-h-11 items-center px-5 font-mono text-xs tracking-widest">

@@ -7,6 +7,7 @@ import { byNumber, relics } from "@/data/catalog";
 import { wearablePendants } from "@/data/wearables";
 import { SectionHeader } from "@/components/section-header";
 import { headers } from "@/data/headers";
+import { freeShippingPromoActive } from "@/lib/shipping-copy";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -38,6 +39,11 @@ function Home() {
             <p className="mt-8 font-mono text-[11px] tracking-[0.34em] text-parchment/90 sm:text-xs">
               {relics.filter((relic) => relic.status === "AVAILABLE").length + wearablePendants.filter((pendant) => pendant.status === "AVAILABLE").length} RELICS. NOT ALL HAVE BEEN FOUND.
             </p>
+            {freeShippingPromoActive() && (
+              <p className="mt-3 font-mono text-[11px] tracking-[0.34em] text-gold sm:text-xs">
+                FREE SHIPPING ACROSS INDIA — TILL DEC 31
+              </p>
+            )}
             <span className="portal-frame mt-4">
               <span className="portal-corner portal-corner--tl" aria-hidden="true" />
               <span className="portal-corner portal-corner--br" aria-hidden="true" />

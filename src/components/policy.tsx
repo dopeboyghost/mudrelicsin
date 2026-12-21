@@ -2,7 +2,7 @@ const entries: { title: string; body: string[] }[] = [
   {
     title: "SHIPPING",
     body: [
-      "Ships across India · ₹99 flat · Free above ₹1,499.",
+      "Free shipping across India till Dec 31, 2026 — every relic, no minimum. From Jan 1: ₹99 flat, free above ₹1,499.",
       "Dispatched from Kochi in 3–5 days. Every piece is packed by the makers, like it matters — because there is only one.",
     ],
   },
