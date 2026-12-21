@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { track } from "@/lib/analytics";
 import { SiteHeader, Turner } from "@/components/archive";
 import { RelicEnquiry } from "@/components/whatsapp";
 import { byNumber, inr, relicById, relics, type Relic } from "@/data/catalog";
@@ -6,13 +8,58 @@ import { recordFor } from "@/data/records";
 import { useCart } from "@/lib/cart";
 import { useStock } from "@/lib/payments/use-stock";
 
-export const Route = createFileRoute("/relics/$id")({ component: RelicPage });
+export const Route = createFileRoute("/relics/$id")({
+  component: RelicPage,
+  head: ({ params }) => {
+    const relic = relicById(params.id);
+    if (!relic) return { meta: [{ title: "Not in the archive — MUD RELICS" }] };
+    const title = `${relic.name} ${relic.number.replace("ARTIFACT ", "")} — MUD RELICS`;
+    const description = relic.explain || relic.lore;
+    const image = `https://mudrelics.in${relic.image}`;
+    const url = `https://mudrelics.in/relics/${relic.id}`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:image", content: image },
+        { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: image },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: relic.name,
+            description,
+            image,
+            sku: relic.number,
+            brand: { "@type": "Brand", name: "MUD RELICS" },
+            ...(relic.price != null
+              ? { offers: { "@type": "Offer", url, priceCurrency: "INR", price: relic.price, availability: relic.status === "AVAILABLE" ? "https://schema.org/InStock" : "https://schema.org/SoldOut" } }
+              : {}),
+          }),
+        },
+      ],
+    };
+  },
+});
 
 function RelicPage() {
   const { id } = Route.useParams();
   const relic = relicById(id);
   const cart = useCart();
   const stock = useStock(relic ? [relic.id] : []);
+  useEffect(() => {
+    if (relic) track("view_item", { currency: "INR", value: relic.price ?? undefined, items: [{ item_id: relic.id, item_name: relic.name, price: relic.price ?? undefined, quantity: 1 }] });
+  }, [relic?.id]);
 
   if (!relic) {
     return (
@@ -68,7 +115,7 @@ function RelicPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => cart.add(relic.id)}
+                onClick={() => { track("add_to_cart", { currency: "INR", value: relic.price ?? undefined, items: [{ item_id: relic.id, item_name: relic.name, price: relic.price ?? undefined, quantity: 1 }] }); cart.add(relic.id); }}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center bg-blood font-mono text-xs tracking-widest text-parchment sm:w-auto sm:px-8"
               >
                 ADD TO CART

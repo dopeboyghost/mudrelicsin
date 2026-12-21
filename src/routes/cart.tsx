@@ -39,7 +39,7 @@ function CartPage() {
                 return (
                   <li key={relic.id} className="flex gap-4 py-4">
                     <Link to="/relics/$id" params={{ id: relic.id }} className="block w-24 shrink-0 bg-black">
-                      <img src={relic.image} alt="" className="aspect-[3/4] w-full object-contain" />
+                      <img src={relic.image} alt={relic.name} className="aspect-[3/4] w-full object-contain" />
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       {relic.number ? <p className="font-mono text-xs tracking-widest text-gold">{relic.number}</p> : null}

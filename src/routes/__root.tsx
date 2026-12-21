@@ -5,6 +5,7 @@ import { CartProvider } from "@/lib/cart";
 import { RadioProvider } from "@/components/radio";
 import { WhatsAppFloat } from "@/components/whatsapp";
 import appCss from "../styles.css?url";
+import { analyticsScripts } from "@/lib/analytics";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -43,6 +44,7 @@ export const Route = createRootRoute({
       { name: "twitter:image", content: "https://mudrelics.in/images/mud-relics-og.jpg" },
       { name: "twitter:image:alt", content: "MUD RELICS handmade artifacts and collectible sculptures" },
     ],
+    scripts: analyticsScripts(),
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "stylesheet", href: appCss },
