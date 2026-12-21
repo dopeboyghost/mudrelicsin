@@ -77,6 +77,7 @@ function RelicPage() {
           ) : relic.price != null ? (
             <p className="mt-5 font-mono text-xs tracking-widest text-muted">{relic.status}</p>
           ) : null}
+          <p className="mt-4 font-mono text-xs leading-relaxed tracking-widest text-muted">Ships across India · ₹99 · Free above ₹1,499 · Dispatched from Kochi in 3–5 days.</p>
           <RelicEnquiry relic={relic} />
           {relic.explain ? <p className="mt-6 max-w-md text-base leading-relaxed text-fg">{relic.explain}</p> : null}
           <dl className="mt-8 border-t border-forest font-mono text-sm">

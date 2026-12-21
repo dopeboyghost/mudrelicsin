@@ -62,7 +62,7 @@ function CartPage() {
               <p className="font-display text-4xl text-gold">{inr(total)}</p>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-fg">
-              These are one of one, so the quantity stays at 1. Shipping is added at checkout only if a charge has been configured. Nothing is paid on this page.
+              These are one of one, so the quantity stays at 1. Ships across India · ₹99 · Free above ₹1,499 · Dispatched from Kochi in 3–5 days. Nothing is paid on this page.
             </p>
             {purchasable.length > 0 ? (
               <Link to="/checkout" className="cart-checkout mt-6 inline-flex min-h-11 items-center px-5 font-mono text-xs tracking-widest">

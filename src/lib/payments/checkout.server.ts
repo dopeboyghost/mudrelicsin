@@ -55,6 +55,7 @@ function keys() {
 function moneyEnv() {
   return readMoneyEnv({
     SHIPPING_INR: env("SHIPPING_INR"),
+    FREE_SHIPPING_THRESHOLD_INR: env("FREE_SHIPPING_THRESHOLD_INR"),
     TAX_BPS: env("TAX_BPS"),
   });
 }
@@ -113,7 +114,7 @@ async function quote(body: unknown) {
   if (!parsed.success) return json({ error: "Invalid cart." }, 400);
   const money = moneyEnv();
   if (!money.ok) return json({ error: money.error }, 500);
-  const quoted = quoteRelics(parsed.data.ids, money.shippingPaise, money.taxBps);
+  const quoted = quoteRelics(parsed.data.ids, money.shippingPaise, money.taxBps, money.freeShippingThresholdPaise);
   const sql = await getSql();
   const live = quoted.ok ? await blocking(sql, quoted.quote.lines.map((line) => line.id)) : { sold: [], held: [] };
   const blocked = [...live.sold, ...live.held];
@@ -140,7 +141,7 @@ async function create(body: unknown) {
   }
   const money = moneyEnv();
   if (!money.ok) return json({ error: money.error }, 500);
-  const quoted = quoteRelics(parsed.data.ids, money.shippingPaise, money.taxBps);
+  const quoted = quoteRelics(parsed.data.ids, money.shippingPaise, money.taxBps, money.freeShippingThresholdPaise);
   if (!quoted.ok) return json({ error: quoted.error, unavailable: quoted.unavailable }, 409);
 
   const sql = await getSql();
