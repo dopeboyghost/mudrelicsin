@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { inr } from "@/data/catalog";
 import { wearablePendants } from "@/data/wearables";
 import { track } from "@/lib/analytics";
@@ -46,7 +47,7 @@ function PendantCard({ pendant, blocked }: { pendant: (typeof wearablePendants)[
           ) : (
             <button
               type="button"
-              onClick={() => { track("add_to_cart", { currency: "INR", value: pendant.price, items: [{ item_id: pendant.id, item_name: pendant.name, price: pendant.price, quantity: 1 }] }); cart.add(pendant.id); }}
+              onClick={() => { track("add_to_cart", { currency: "INR", value: pendant.price, items: [{ item_id: pendant.id, item_name: pendant.name, item_brand: "MUD RELICS", item_category: "PENDANTS", price: pendant.price, quantity: 1 }] }); cart.add(pendant.id); }}
               className="cart-checkout mt-4 inline-flex min-h-11 w-full items-center justify-center px-2 font-mono text-[10px] tracking-widest"
             >
               ADD TO CART
@@ -65,6 +66,24 @@ function PendantCard({ pendant, blocked }: { pendant: (typeof wearablePendants)[
 /** Rendered inside the existing Archive → Wearables filter, not as a second page. */
 export function WearableCatalog() {
   const stock = useStock(wearablePendants.map((pendant) => pendant.id));
+
+  useEffect(() => {
+    track("view_item_list", {
+      item_list_id: "wearables",
+      item_list_name: "Wearable Art",
+      items: wearablePendants.map((pendant, i) => ({
+        item_id: pendant.id,
+        item_name: pendant.name,
+        item_brand: "MUD RELICS",
+        item_category: "PENDANTS",
+        item_list_id: "wearables",
+        item_list_name: "Wearable Art",
+        index: i,
+        price: pendant.price,
+        quantity: 1,
+      })),
+    });
+  }, []);
 
   return (
     <div className="wearable-field px-4 sm:px-6">

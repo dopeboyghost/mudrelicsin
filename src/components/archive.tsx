@@ -3,6 +3,21 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { framesOf, inr, type Relic } from "@/data/catalog";
 import { nozzles } from "@/data/nozzles";
 import { useCart } from "@/lib/cart";
+import { track } from "@/lib/analytics";
+
+function relicItem(relic: Relic, listId: string, listName: string, index: number) {
+  return {
+    item_id: relic.id,
+    item_name: relic.name,
+    item_brand: "MUD RELICS",
+    item_category: relic.category,
+    item_list_id: listId,
+    item_list_name: listName,
+    index,
+    price: relic.price ?? undefined,
+    quantity: 1,
+  };
+}
 
 export function SiteHeader() {
   const { count } = useCart();
@@ -110,6 +125,16 @@ export function Roll({ relics }: { relics: Relic[] }) {
 
   const front = relics[caption];
 
+  useEffect(() => {
+    track("view_item_list", {
+      item_list_id: "roll",
+      item_list_name: "Relic Roll",
+      items: relics.map((relic, i) => relicItem(relic, "roll", "Relic Roll", i)),
+    });
+    // Fire once per mount of the roll, not on every caption change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <section className="relative overflow-hidden">
       <div
@@ -157,7 +182,15 @@ export function Roll({ relics }: { relics: Relic[] }) {
               className="relic-hit absolute top-0 left-0"
               style={{ width: size, transformStyle: "preserve-3d" }}
               onClick={(event) => {
-                if (moved.current) event.preventDefault();
+                if (moved.current) {
+                  event.preventDefault();
+                  return;
+                }
+                track("select_item", {
+                  item_list_id: "roll",
+                  item_list_name: "Relic Roll",
+                  items: [relicItem(relic, "roll", "Relic Roll", i)],
+                });
               }}
             >
               <img
@@ -190,10 +223,31 @@ export function Roll({ relics }: { relics: Relic[] }) {
   );
 }
 
-export function RelicCard({ relic }: { relic: Relic }) {
+export function RelicCard({
+  relic,
+  listId = "relic_grid",
+  listName = "Relic Grid",
+  index = 0,
+}: {
+  relic: Relic;
+  listId?: string;
+  listName?: string;
+  index?: number;
+}) {
   const status = relic.status === "AVAILABLE" ? "AVAILABLE" : relic.status;
   return (
-    <Link to="/relics/$id" params={{ id: relic.id }} className="block bg-surface">
+    <Link
+      to="/relics/$id"
+      params={{ id: relic.id }}
+      className="block bg-surface"
+      onClick={() =>
+        track("select_item", {
+          item_list_id: listId,
+          item_list_name: listName,
+          items: [relicItem(relic, listId, listName, index)],
+        })
+      }
+    >
       <div className="flex aspect-square items-center justify-center bg-bg">
         <img src={relic.image} alt={relic.name} loading="lazy" decoding="async" width={600} height={600} className="h-[88%] w-[88%] object-contain" />
       </div>
@@ -222,6 +276,15 @@ export function Band({
   note: string;
   relics: Relic[];
 }) {
+  useEffect(() => {
+    track("view_item_list", {
+      item_list_id: id,
+      item_list_name: title,
+      items: relics.map((relic, i) => relicItem(relic, id, title, i)),
+    });
+    // Once per band mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
   return (
     <section id={id} className="archive-anchor mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="on-swirl flex items-end justify-between gap-4 border-b border-forest pb-3">
@@ -233,9 +296,9 @@ export function Band({
       </div>
       <p className="on-swirl mt-3 max-w-md text-sm leading-relaxed text-fg">{note}</p>
       <ul className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {relics.map((relic) => (
+        {relics.map((relic, i) => (
           <li key={relic.id}>
-            <RelicCard relic={relic} />
+            <RelicCard relic={relic} listId={id} listName={title} index={i} />
           </li>
         ))}
       </ul>

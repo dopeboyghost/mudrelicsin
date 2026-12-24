@@ -1,11 +1,12 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { CartProvider } from "@/lib/cart";
 import { RadioProvider } from "@/components/radio";
 import { WhatsAppFloat } from "@/components/whatsapp";
 import appCss from "../styles.css?url";
-import { analyticsScripts } from "@/lib/analytics";
+import { analyticsScripts, trackPageView } from "@/lib/analytics";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -58,7 +59,15 @@ export const Route = createRootRoute({
       },
     ],
   }),
-  component: () => (
+  component: RootComponent,
+});
+
+function RootComponent() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    trackPageView(pathname);
+  }, [pathname]);
+  return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
@@ -76,5 +85,5 @@ export const Route = createRootRoute({
         <Scripts />
       </body>
     </html>
-  ),
-});
+  );
+}

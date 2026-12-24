@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { SiteHeader } from "@/components/archive";
 import { inr, relicById } from "@/data/catalog";
 import { wearablePendants } from "@/data/wearables";
@@ -16,6 +17,27 @@ function CartPage() {
   const purchasable = held.filter((relic) => relic.status === "AVAILABLE" && relic.price != null && !stock.blocked.has(relic.id));
   const total = purchasable.reduce((sum, relic) => sum + (relic.price ?? 0), 0);
   const ritual = wearablePendants.filter((pendant) => pendant.status === "AVAILABLE" && !ids.includes(pendant.id)).slice(0, 3);
+
+  const viewedSignature = useRef<string | null>(null);
+  useEffect(() => {
+    const signature = [...ids].sort().join(",");
+    if (viewedSignature.current === signature) return;
+    viewedSignature.current = signature;
+    track("view_cart", {
+      currency: "INR",
+      value: total,
+      items: held.map((relic) => ({
+        item_id: relic.id,
+        item_name: relic.name,
+        item_brand: "MUD RELICS",
+        item_category: relic.category,
+        price: relic.price ?? undefined,
+        quantity: 1,
+      })),
+    });
+    // held/total derive from ids; signature guard prevents duplicate fires.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids]);
 
   return (
     <div className="archive-field min-h-dvh text-fg">
@@ -53,7 +75,7 @@ function CartPage() {
                       <p className="mt-2 font-mono text-sm text-gold">{relic.price != null ? inr(relic.price) : ""}</p>
                       <p className="font-mono text-xs text-muted">QTY 1 · {relic.edition}</p>
                       {blocked ? <p className="mt-2 font-mono text-xs tracking-widest text-muted">NOT AVAILABLE</p> : null}
-                      <button type="button" onClick={() => remove(relic.id)} className="cart-remove mt-auto inline-flex min-h-11 items-center self-start font-mono text-xs tracking-widest">
+                      <button type="button" onClick={() => { track("remove_from_cart", { currency: "INR", value: relic.price ?? undefined, items: [{ item_id: relic.id, item_name: relic.name, item_brand: "MUD RELICS", item_category: relic.category, price: relic.price ?? undefined, quantity: 1 }] }); remove(relic.id); }} className="cart-remove mt-auto inline-flex min-h-11 items-center self-start font-mono text-xs tracking-widest">
                         REMOVE
                       </button>
                     </div>
@@ -86,7 +108,7 @@ function CartPage() {
                       <p className="mt-1 font-mono text-xs text-gold">{inr(pendant.price)}</p>
                       <button
                         type="button"
-                        onClick={() => { track("add_to_cart", { currency: "INR", value: pendant.price, items: [{ item_id: pendant.id, item_name: pendant.name, price: pendant.price, quantity: 1 }] }); add(pendant.id); }}
+                        onClick={() => { track("add_to_cart", { currency: "INR", value: pendant.price, items: [{ item_id: pendant.id, item_name: pendant.name, item_brand: "MUD RELICS", item_category: "PENDANTS", item_list_id: "cart_cross_sell", item_list_name: "Complete the Ritual", price: pendant.price, quantity: 1 }] }); add(pendant.id); }}
                         className="cart-checkout mt-3 inline-flex min-h-11 w-full items-center justify-center px-2 font-mono text-[10px] tracking-widest"
                       >
                         ADD TO CART
