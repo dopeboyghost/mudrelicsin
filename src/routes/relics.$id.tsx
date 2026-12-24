@@ -59,7 +59,7 @@ function RelicPage() {
   const cart = useCart();
   const stock = useStock(relic ? [relic.id] : []);
   useEffect(() => {
-    if (relic) track("view_item", { currency: "INR", value: relic.price ?? undefined, items: [{ item_id: relic.id, item_name: relic.name, price: relic.price ?? undefined, quantity: 1 }] });
+    if (relic) track("view_item", { currency: "INR", value: relic.price ?? undefined, items: [{ item_id: relic.id, item_name: relic.name, item_brand: "MUD RELICS", item_category: relic.category, price: relic.price ?? undefined, quantity: 1 }] });
   }, [relic?.id]);
 
   if (!relic) {
@@ -116,7 +116,7 @@ function RelicPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => { track("add_to_cart", { currency: "INR", value: relic.price ?? undefined, items: [{ item_id: relic.id, item_name: relic.name, price: relic.price ?? undefined, quantity: 1 }] }); cart.add(relic.id); }}
+                onClick={() => { track("add_to_cart", { currency: "INR", value: relic.price ?? undefined, items: [{ item_id: relic.id, item_name: relic.name, item_brand: "MUD RELICS", item_category: relic.category, price: relic.price ?? undefined, quantity: 1 }] }); cart.add(relic.id); }}
                 className="mt-5 inline-flex min-h-11 w-full items-center justify-center bg-blood font-mono text-xs tracking-widest text-parchment sm:w-auto sm:px-8"
               >
                 ADD TO CART

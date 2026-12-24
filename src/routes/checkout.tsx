@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/archive";
 import { useCart } from "@/lib/cart";
 import { formatPaise } from "@/lib/payments/use-stock";
-import { track } from "@/lib/analytics";
+import { trackOnce } from "@/lib/analytics";
+import { relicById } from "@/data/catalog";
 import { shippingLine } from "@/lib/shipping-copy";
 
 export const Route = createFileRoute("/checkout")({ component: CheckoutPage });
@@ -41,7 +42,7 @@ function CheckoutPage() {
         if (cancel) return;
         setConfigured(Boolean(result.body.paymentsConfigured));
         setTaxConfigured(Boolean(result.body.taxConfigured));
-        if (result.body.quote) { setQuote(result.body.quote); track("begin_checkout", { currency: "INR", value: result.body.quote.amountPaise / 100, items: result.body.quote.lines.map((l: Line) => ({ item_id: l.id, item_name: l.name, price: l.pricePaise / 100, quantity: l.quantity })) }); }
+        if (result.body.quote) { setQuote(result.body.quote); }
         else setError(result.body.error ?? "These pieces could not be quoted.");
       })
       .catch(() => {
@@ -51,6 +52,17 @@ function CheckoutPage() {
       cancel = true;
     };
   }, [ids]);
+
+  function lineItems(lines: Line[]) {
+    return lines.map((l) => ({
+      item_id: l.id,
+      item_name: l.name,
+      item_brand: "MUD RELICS",
+      item_category: relicById(l.id)?.category,
+      price: l.pricePaise / 100,
+      quantity: l.quantity,
+    }));
+  }
 
   function field(key: keyof Customer, label: string, type = "text", autoComplete = "on") {
     return (
@@ -92,7 +104,14 @@ function CheckoutPage() {
         });
         const result = await verified.json();
         if (!verified.ok || !result.paid) throw new Error(result.error ?? "Payment was not confirmed.");
-        track("purchase", { transaction_id: body.orderId, currency: "INR", value: quote ? quote.amountPaise / 100 : undefined, items: quote?.lines.map((l) => ({ item_id: l.id, item_name: l.name, price: l.pricePaise / 100, quantity: l.quantity })) });
+        trackOnce(`purchase:${body.orderId}`, "purchase", {
+          transaction_id: body.orderId,
+          currency: "INR",
+          value: quote ? quote.amountPaise / 100 : undefined,
+          shipping: quote ? quote.shippingPaise / 100 : undefined,
+          tax: quote ? quote.taxPaise / 100 : undefined,
+          items: quote ? lineItems(quote.lines) : undefined,
+        });
         clear();
         navigate({ to: "/orders/$id", params: { id: body.orderId }, search: { t: body.token } });
       }, async () => {
@@ -145,6 +164,13 @@ function CheckoutPage() {
                   onSubmit={(event) => {
                     event.preventDefault();
                     setError("");
+                    if (quote) {
+                      trackOnce(`begin_checkout:${[...ids].sort().join(",")}`, "begin_checkout", {
+                        currency: "INR",
+                        value: quote.subtotalPaise / 100,
+                        items: lineItems(quote.lines),
+                      });
+                    }
                     setStep("review");
                   }}
                 >
